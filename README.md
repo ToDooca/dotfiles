@@ -38,9 +38,9 @@ The Qtile config provides a top bar across 3 screens with a scratchpad for dropd
 | mod+m | Spotify dropdown |
 | mod+0 | Power/session logout |
 
-**Widgets:** GroupBox, headset battery, mouse battery (Razer), notifications, Spotify/Mpris2, clock, calendar, package updates, keyboard layout, RAM, CPU, thermal sensor. Systray on primary screen only.
+**Widgets:** GroupBox, headset battery, mouse battery (Logitech G502 X Lightspeed, read from the kernel `hidpp_battery` sysfs node), notifications, Spotify/Mpris2, clock, calendar, package updates, keyboard layout, RAM, CPU, thermal sensor. Systray on primary screen only.
 
-**Optional dependencies:** `headsetcontrol` (headset battery), `openrazer` daemon (mouse battery), `playerctl` (media keys), `dunst` (notifications).
+**Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications).
 
 **Theme switching:** Set `QTILE_THEME` environment variable (e.g. `purple`) or edit `THEME` in `config.py` to switch themes.
 

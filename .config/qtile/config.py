@@ -4,9 +4,8 @@
 # \ \ \| |_| | |_| | \__ \ | |__| (_) | | | |  _| | (_| |/ / /
 #  \_\_\____/ \__,_| |___/  \____\___/|_| |_|_| |_|\__, /_/_/   http://www.github.com/ToDooca
 #                                                  |___/
-import functools
+import json
 import os
-import re
 import subprocess
 from libqtile import hook, qtile
 from libqtile import bar, layout, widget
@@ -344,32 +343,41 @@ def notification_widget():
     )
 
 
+def _battery_icon(pct, status=None):
+    if status == "charging":
+        return _wrap_ok('󰂄')
+    if status == "full":
+        return _wrap_ok('󱊣')
+    if pct is None:
+        return _wrap_warn('󰂑')
+    if pct > 75:
+        return '󱊣'
+    if pct > 25:
+        return '󱊢'
+    if pct > 10:
+        return _wrap_warn('󱊡')
+    return _wrap_warn('󰂎')
+
+
 def _get_headset_battery():
     try:
         result = subprocess.run(
-            ["headsetcontrol", "-b"],
+            ["headsetcontrol", "-b", "-o", "json"],
             capture_output=True, text=True, timeout=2,
         )
-        out = (result.stdout or "") + (result.stderr or "")
-        if "Charging" in out:
-            return _wrap_ok("󰂄")
-        if "Unavailable" in out or "No supported" in out:
-            return _wrap_warn('󰂲')
-        battery_percentage = re.search(r"(\d{1,3})%", out)
-        if not battery_percentage:
-            return _wrap_warn('󰂲')
-        pct = int(battery_percentage.group(1))
-        icons = ("󰂲", "󱊡", "󱊢", "󱊣")
-        idx = 3 if pct > 50 else 2 if pct > 25 else 1
-        icon = icons[idx]
-        if pct <= 25:
-            return _wrap_warn(icon)
-        return icon
+        devices = json.loads(result.stdout).get("devices") or []
+        battery = devices[0].get("battery", {}) if devices else {}
+        status = battery.get("status")
+        if status not in ("BATTERY_AVAILABLE", "BATTERY_CHARGING"):
+            return _wrap_warn('󰂲')  # headset off or dongle unplugged
+        level = battery.get("level", -1)
+        pct = level if level >= 0 else None
+        return _battery_icon(pct, "charging" if status == "BATTERY_CHARGING" else None)
     except Exception:
         return _wrap_warn('')
 
 
-def _battery_widget(name, func):
+def _battery_widget(name, func, update_interval=30):
     return qtile_extras_widget.GenPollText(
         **decoration_group,
         name=name,
@@ -377,7 +385,7 @@ def _battery_widget(name, func):
         font='Fira Code',
         fontsize=17,
         markup=True,
-        update_interval=30,
+        update_interval=update_interval,
         func=func,
         fmt='{}',
         mouse_callbacks={mouse_left: lazy.widget[name].function(lambda w: w.update(w.poll()))},
@@ -389,49 +397,59 @@ def headset_battery():
 
 
 
-@functools.cache
-def _openrazer_device_manager_class():
+_POWER_SUPPLY_DIR = "/sys/class/power_supply"
+_LOGITECH_MOUSE_MODEL = "G502 X"
+
+
+def _read_sysfs(path):
     try:
-        from openrazer.client import DeviceManager
-        return DeviceManager
-    except Exception:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
         return None
 
 
-def get_basilisk_battery_level():
+def _logitech_mouse_state():
+    # hidpp_battery_N is renumbered on reconnect, and the wired (USB cable) and
+    # wireless (receiver) links can each expose their own node, so scan them all.
+    # On disconnect the kernel keeps the node but sets status=Unknown.
+    best = None
     try:
-        DM = _openrazer_device_manager_class()
-        if DM is None:
-            return _wrap_warn(' ')  # openrazer broken
-        device_manager = DM()
-        basilisk = None
-        for device in device_manager.devices:
-            if "Basilisk" in (device.name or ""):
-                basilisk = device
-                break
-        if basilisk is None:
-            return _wrap_warn('')  # Device not found
-        charging = basilisk.is_charging
-        battery_level = basilisk.battery_level
-        if charging:
-            return _wrap_ok('󰂄')  # charging (bolt)
-        if battery_level == 0:
-            return '󰂑'
-        if battery_level > 75:
-            return '󱊣'
-        if battery_level > 25:
-            return '󱊢'
-        if battery_level > 10:
-            return _wrap_warn('󱊡')
-        if battery_level > 0:
-            return _wrap_warn('󰂎')
-        return _wrap_warn('')  # unknown
+        entries = os.listdir(_POWER_SUPPLY_DIR)
+    except OSError:
+        return None
+    for entry in entries:
+        if not entry.startswith("hidpp_battery_"):
+            continue
+        path = os.path.join(_POWER_SUPPLY_DIR, entry)
+        if _LOGITECH_MOUSE_MODEL not in (_read_sysfs(os.path.join(path, "model_name")) or ""):
+            continue
+        status = _read_sysfs(os.path.join(path, "status")) or "Unknown"
+        capacity = _read_sysfs(os.path.join(path, "capacity"))
+        state = {
+            "status": status,
+            "capacity": int(capacity) if capacity and capacity.isdigit() else None,
+            "connected": status != "Unknown",
+        }
+        if best is None or (state["connected"] and not best["connected"]) or status == "Charging":
+            best = state
+    return best
+
+
+def get_logitech_mouse_battery():
+    try:
+        state = _logitech_mouse_state()
+        if state is None:
+            return _wrap_warn('󰍾')  # no receiver / device node
+        if not state["connected"]:
+            return _wrap_warn('󰂲')  # off, asleep or out of range
+        return _battery_icon(state["capacity"], state["status"].lower())
     except Exception:
-        return _wrap_warn(' ')  # openrazer error
+        return _wrap_warn(' ')
 
 
 def mouse_battery():
-    return _battery_widget("mouse_battery", get_basilisk_battery_level)
+    return _battery_widget("mouse_battery", get_logitech_mouse_battery, update_interval=5)
 
 
 def spotify_icon():
