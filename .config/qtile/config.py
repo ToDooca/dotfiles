@@ -883,7 +883,7 @@ def generate_screens(outputs):
     count = max(len(outputs), 1)
     while len(_screens) < count:
         primary = not _screens
-        _screens.append(Screen(top=bar.Bar(screen_widgets(_shared_widgets, primary=primary), 38,
+        _screens.append(Screen(top=bar.Bar(screen_widgets(_shared_widgets, primary=primary), 36,
                                            background=bar_background,
                                            margin=[gap - 3, gap, 0, gap] if gap else 0)))
     del _screens[count:]

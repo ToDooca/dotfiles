@@ -33,7 +33,7 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 ## Qtile details worth knowing
 
 - Theme dict in `config.py`, `THEME = os.getenv("QTILE_THEME", "midnight")`. `midnight` is the current look
-  (floating bar, 8 px gaps, top margin 5 px, FiraCode Nerd Font Bold everywhere). `purple` is the old look.
+  (floating 36 px bar, 8 px gaps, top margin 5 px, FiraCode Nerd Font Bold everywhere). `purple` is the old look.
   - midnight palette: base `#221e33` (bar `#221e33f0`), pills/surface `#3e3563`, secondary/border `#5a4e8c`,
     primary `#b8a8ee`, muted `#a39bc4`, text `#ece6f5`, warn `#f7768e`, ok `#8fd6a6`.
   - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij
