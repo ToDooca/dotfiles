@@ -33,8 +33,10 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 
 - Theme dict in `config.py`, `THEME = os.getenv("QTILE_THEME", "midnight")`. `midnight` is the current look
   (floating 36 px bar, 8 px gaps, top margin 5 px, FiraCode Nerd Font Bold everywhere). `purple` is the old look.
-  - midnight palette: base `#221e33` (bar `#221e33f0`), pills/surface `#3e3563`, secondary/border `#5a4e8c`,
+  - midnight palette: base `#221e33` (bar `#2a2540f0`, lightened for the eyes), pills/surface `#3e3563`, secondary/border `#5a4e8c`,
     primary `#b8a8ee`, muted `#a39bc4`, text `#ece6f5`, warn `#f7768e`, ok `#8fd6a6`.
+  - Qtile-only `highlight` `#e5cde9` (softer pink-white): focused window border, bar border, current-workspace
+    block. The user rejected brighter white (`#ece6f5`) and pinker shades (`#e6c3e3`, `#deb3dc`).
   - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij
     (`du-purple` theme). Change them together.
   - The user found the first darker version hard on the eyes: keep clear contrast between bar and pills,
@@ -47,18 +49,28 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   `client_managed` hook sizes and centers them. CoreCtrl is `corectrl`. Battle.net runs through
   Lutris/Proton and shows up as `wm_class=steam_app_default, title="Battle.net"` (match on both; Proton
   games share that class). Battle.net also goes to group 7.
-- The GroupBox uses `hide_unused=True`: only workspaces with windows, or currently shown on a monitor, appear.
 - Workspace labels are Nerd Font icons (1 browser, 2-4 numbered filled circles, 5 robot/agents, 6 `{}`/IDE,
-  7 gamepad, 8 film, 9 chat). The GroupBox uses the "FiraCode Nerd Font Propo" variant: regular Nerd Font icons
+  7 gamepad, 8 film, 9 chat). GroupBox2 (fontsize 16) uses the "FiraCode Nerd Font Propo" variant: regular Nerd Font icons
   overflow their advance width, which pushed them off-center in the highlight box.
   - A `mod+ctrl+r` restart restores the previous session's group labels, so a `startup` hook reapplies the
     configured labels.
-- Pills: `RectDecoration(padding_y=4.5)` on the 36 px bar (27 px pills; the user likes it exactly like this).
+- Bar style (modeled on a r/unixporn KDE bar): the bar window is transparent and every widget carries the same
+  grouped `_bar_shape` RectDecoration (fill = bar colour, radius 10, 2 px `highlight` border), so together they draw
+  one rounded bordered bar. The end spacers are 12 px; narrower than the radius clips the corners.
+  - No pills except Spotify (`_pill`, padding_y 7). The Spotify pill decoration is NOT grouped: a second group
+    decoration would split the bar shape. Groups of widgets are separated by thin `divider()` Seps.
+  - Workspaces (GroupBox2 rules): filled `highlight` block on this screen's group, dim `#5a4e8c` block for a group
+    shown on another monitor, plain text for occupied groups, empty groups hidden. No underlines (user removed them).
+    `when(urgent=True)` is never checked by qtile-extras, so urgency uses a `func` rule.
+  - `_SpotifyWidget` hides the icon and end cap when Mpris2 text is empty (paused or stopped), so the pill vanishes.
+  - Systray icons show a slightly different background (Systray turns the `#rrggbbaa` fill into a wrong ARGB
+    backpixel). The user accepted it; a fix was tried and dropped. Don't spend effort on it.
+  - Font stays FiraCode Nerd Font Bold (user compared regular).
 - Volume sits left of the Spotify pill on both machines; the system tray is in a WidgetBox drawer (arrow
   button, closed by default). The volume keys control Spotify via `playerctl`, not system volume.
-- Laptop-only space savers (1920x1080 screen): Spotify title 160 px instead of 230, clock
-  `%a %e %b – %H:%M`, CPU and temperature share one pill without the thermometer icon. The user doesn't want a
-  smaller bar font (already at the readability limit) or a drawer for CPU/temperature.
+- Laptop-only space savers (1920x1080 screen): Spotify title 160 px instead of 230, CPU and temperature share one
+  group without the thermometer icon. The clock is the same as the desktop. The user doesn't want a smaller bar
+  font (already at the readability limit) or a drawer for CPU/temperature.
 - CheckUpdates has `foreground=warn_pink`: re-layouts reset text to `foreground`, which left the count white
   on the laptop after screen reconfigures.
 - Dunst notifications sit at `offset = (22, 62)`.

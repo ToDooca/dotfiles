@@ -12,6 +12,7 @@ from libqtile import bar, layout, widget
 from libqtile.config import Drag, Group, Key, KeyChord, Match, Screen, ScratchPad, DropDown
 from libqtile.lazy import lazy
 from qtile_extras.widget.decorations import RectDecoration
+from qtile_extras.widget.groupbox2 import GroupBoxRule
 from qtile_extras import widget as qtile_extras_widget
 
 terminal = os.getenv("terminal", "alacritty")
@@ -105,9 +106,10 @@ themes = {
         "background": "#3e3563",
         "warn": "#f7768e",
         "accent": "#ece6f5",
+        "highlight": "#e5cde9",
         "ok": "#8fd6a6",
         "transparent": "#00000000",
-        "bar": "#221e33f0",
+        "bar": "#2a2540f0",
         "font": "FiraCode Nerd Font Bold",
         "gap": 8,
     },
@@ -121,6 +123,8 @@ light_purple = theme["secondary"]
 dark_purple = theme["background"]
 warn_pink = theme["warn"]
 light_pink = theme["accent"]
+# Bar border, current-workspace block and focused window border; softer than the accent text colour
+highlight = theme.get("highlight", light_pink)
 ok = theme.get("ok")
 picom_transparent = theme["transparent"]
 bar_background = theme["bar"]
@@ -322,7 +326,7 @@ groups.append(
 #             |___/
 
 default_layout_settings = dict(
-    border_focus=light_pink,
+    border_focus=highlight,
     border_normal=light_purple,
     border_width=2,
 )
@@ -360,13 +364,23 @@ widget_defaults = dict(
     padding=10,
 )
 
+# The bar window is transparent; every widget draws its slice of one rounded, bordered shape
+_bar_shape = RectDecoration(colour=bar_background, radius=10, filled=True, line_width=2, line_colour=highlight,
+                            group=True)
+
 decoration_group = {
-    "decorations": [
-        RectDecoration(colour=dark_purple, radius=9, filled=True, padding_y=4.5, group=True)
-    ],
+    "decorations": [_bar_shape],
     "decoration_width": 0,
     "decoration_height": 0,
 }
+
+
+def _pill(radius):
+    # Not grouped: a second group decoration would split the bar shape around the pill
+    return {
+        **decoration_group,
+        "decorations": [_bar_shape, RectDecoration(colour=dark_purple, radius=radius, filled=True, padding_y=7)],
+    }
 
 
 def _wrap_warn(text):
@@ -612,20 +626,34 @@ def volume_widget():
     )
 
 
-def spotify_icon():
-    return qtile_extras_widget.TextBox(
-        **decoration_group,
+class _SpotifyWidget(qtile_extras_widget.Mpris2):
+    # Paused and stopped both render as empty text; the icon and end cap of the pill follow it
+    def __init__(self, siblings, **config):
+        super().__init__(**config)
+        self._siblings = siblings
+
+    def update(self, text):
+        super().update(text)
+        for sibling, shown_text in self._siblings:
+            sibling.update(shown_text if text else "")
+
+
+def spotify_widgets():
+    icon_text = _wrap_ok('')
+    icon = qtile_extras_widget.TextBox(
+        **_pill([9, 0, 0, 9]),
         font=icon_font,
         padding=14,
-        text=_wrap_ok(''),
+        text="",
         foreground=purple,
         mouse_callbacks={mouse_left: lazy.spawn("spotify")},
     )
-
-
-def spotify_widget():
-    return qtile_extras_widget.Mpris2(
-        **decoration_group,
+    # Ugly workaround because the management of the prefix and suffix text for Mpris2 widget is very poor, and if
+    # you have the scrolling text on, it scrolls to the full width of the widget which looks ugly with any decorations
+    end_cap = qtile_extras_widget.TextBox(**_pill([0, 9, 9, 0]), text="", padding=1)
+    player = _SpotifyWidget(
+        [(icon, icon_text), (end_cap, " ")],
+        **_pill(0),
         name='spotify',
         foreground=light_pink,
         objname='org.mpris.MediaPlayer2.spotify',
@@ -633,14 +661,9 @@ def spotify_widget():
         width=160 if is_laptop else 230,
         scroll_interval=0.05,
         stopped_text='',
-        paused_text='',
+        paused_text='',
     )
-
-
-def spotify_trailing_pad():
-    # Ugly workaround because the management of the prefix and suffix text for Mpris2 widget is very poor, and if
-    # you have the scrolling text on, it scrolls to the full width of the widget which looks ugly with any decorations
-    return qtile_extras_widget.TextBox(**decoration_group, text=' ', padding=1)
+    return [icon, player, end_cap]
 
 
 def widget_icon(icon: str):
@@ -659,7 +682,7 @@ def tray_drawer():
         foreground=purple,
         text_closed="\uf053",
         text_open="\uf054",
-        widgets=[qtile_extras_widget.Systray()],
+        widgets=[qtile_extras_widget.Systray(**decoration_group)],
     )
 
 
@@ -701,7 +724,7 @@ def check_package_updates():
 def datetime_widget():
     return qtile_extras_widget.Clock(
         **decoration_group,
-        format="%a %e %b – %H:%M" if is_laptop else "%a %e %B – %T",
+        format="%a %e %B – %T",
         foreground=light_pink,
     )
 
@@ -718,10 +741,12 @@ def thermal_sensor():
     )
 
 
-def spacer(spacer_width: int):
-    return widget.Spacer(
-        length=spacer_width
-    )
+def spacer(spacer_width=bar.STRETCH):
+    return qtile_extras_widget.Spacer(**decoration_group, length=spacer_width)
+
+
+def divider():
+    return qtile_extras_widget.Sep(**decoration_group, linewidth=1, size_percent=40, padding=8, foreground=light_purple)
 
 
 def cpu_widget():
@@ -733,26 +758,24 @@ def cpu_widget():
 
 
 def groupbox_widget():
-    return qtile_extras_widget.GroupBox(
+    return qtile_extras_widget.GroupBox2(
         **decoration_group,
         # Propo gives icons their real width, so the highlight box is centered around them
         font=font.replace("Nerd Font", "Nerd Font Propo"),
         fontsize=16,
-        margin_y=3,
-        margin_x=5,
-        padding_y=1,
-        padding_x=5,
-        borderwidth=1.1,
-        urgent_border=warn_pink,
-        urgent_text=warn_pink,
-        inactive=purple,
-        active=light_pink,
-        this_current_screen_border=light_pink,
-        this_screen_border=light_pink,
-        other_current_screen_border=purple,
-        other_screen_border=purple,
-        disable_drag=True,
-        hide_unused=True,
+        padding_x=10,
+        margin_x=3,
+        margin_y=6,
+        rules=[
+            # when(urgent=True) is never checked by GroupBoxRule._match, so test it directly
+            GroupBoxRule(text_colour=warn_pink).when(func=lambda rule, box: box.urgent),
+            GroupBoxRule(block_colour=highlight, block_corner_radius=6, text_colour=bar_background[:7],
+                         visible=True).when(screen=GroupBoxRule.SCREEN_THIS),
+            GroupBoxRule(block_colour=light_purple, block_corner_radius=6, text_colour=light_pink,
+                         visible=True).when(screen=GroupBoxRule.SCREEN_OTHER),
+            GroupBoxRule(text_colour=light_pink, visible=True).when(occupied=True),
+            GroupBoxRule(visible=False),
+        ],
     )
 
 
@@ -799,31 +822,28 @@ def device_widgets(shared):
 
 def screen_widgets(shared, primary=False):
     widgets = [
-        spacer(7),
+        spacer(12),
         groupbox_widget(),
-        spacer(3),
+        divider(),
         *device_widgets(shared),
-        spacer(3),
+        divider(),
         shared["volume"],
-        spacer(3),
-        spotify_icon(),
-        spotify_widget(),
-        spotify_trailing_pad(),
-        spacer(3),
-        widget.Spacer(),
+        spacer(4),
+        *spotify_widgets(),
+        spacer(),
         widget_icon('󰃰'),
         shared["datetime_widget"],
-        widget.Spacer(),
+        spacer(),
         shared["notification_widget"],
-        spacer(3),
+        divider(),
         widget_icon(''),
         shared["keyboard_layout"],
     ]
     system_stats = [
-        spacer(3),
+        divider(),
         widget_icon(' '),
         shared["ram_memory"],
-        spacer(3),
+        divider(),
         widget_icon(''),
         shared["cpu_widget"],
         # The laptop shows the temperature right after the CPU load, without its own icon
@@ -835,15 +855,15 @@ def screen_widgets(shared, primary=False):
         if is_laptop:
             widgets.extend(system_stats)
         widgets.extend([
-            spacer(3),
+            divider(),
             widget_icon(''),
             check_package_updates(),
-            spacer(3),
+            divider(),
             tray_drawer(),
-            spacer(7),
+            spacer(12),
         ])
         return widgets
-    return widgets + system_stats + [spacer(7)]
+    return widgets + system_stats + [spacer(12)]
 
 
 _screens = []
@@ -860,7 +880,7 @@ def generate_screens(outputs):
     while len(_screens) < count:
         primary = not _screens
         _screens.append(Screen(top=bar.Bar(screen_widgets(_shared_widgets, primary=primary), 36,
-                                           background=bar_background,
+                                           background="#00000000",
                                            margin=[gap - 3, gap, 0, gap] if gap else 0)))
     del _screens[count:]
     return list(_screens)
