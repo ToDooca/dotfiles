@@ -61,7 +61,8 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 - Bar style (modeled on a r/unixporn KDE bar): the bar window is transparent and every widget carries the same
   grouped `_bar_shape` RectDecoration (fill = bar colour, radius 10, 2 px `bar_border` outline), so together they draw
   one rounded bordered bar. The end spacers are 12 px; narrower than the radius clips the corners.
-  - No pills except Spotify (`_pill`, padding_y 7). The Spotify pill decoration is NOT grouped: a second group
+  - No pills except Spotify (`_pill`, padding_y 7, theme `pill` `#4f4580`, corner radius 6: 9 looked like an
+    ellipse, and the user tried 7 and preferred 6). The Spotify pill decoration is NOT grouped: a second group
     decoration would split the bar shape. Groups of widgets are separated by thin `divider()` Seps.
   - Workspaces (GroupBox2 rules): filled lavender block on this screen's group, dim `#5a4e8c` block for a group
     shown on another monitor, plain text for occupied groups, empty groups hidden. No underlines (user removed them).

@@ -109,6 +109,7 @@ themes = {
         "highlight": "#e5cde9",
         "bar_border": "#6a5e9c",
         "subtext": "#bdb3dd",
+        "pill": "#4f4580",
         "ok": "#8fd6a6",
         "transparent": "#00000000",
         "bar": "#2a2540f0",
@@ -130,6 +131,7 @@ highlight = theme.get("highlight", light_pink)
 # Softer than the accent so only the clock stays bright on the bar
 bar_border = theme.get("bar_border", highlight)
 subtext = theme.get("subtext", light_pink)
+pill_colour = theme.get("pill", dark_purple)
 ok = theme.get("ok")
 picom_transparent = theme["transparent"]
 bar_background = theme["bar"]
@@ -384,7 +386,7 @@ def _pill(radius):
     # Not grouped: a second group decoration would split the bar shape around the pill
     return {
         **decoration_group,
-        "decorations": [_bar_shape, RectDecoration(colour=dark_purple, radius=radius, filled=True, padding_y=7)],
+        "decorations": [_bar_shape, RectDecoration(colour=pill_colour, radius=radius, filled=True, padding_y=7)],
     }
 
 
@@ -646,7 +648,7 @@ class _SpotifyWidget(qtile_extras_widget.Mpris2):
 def spotify_widgets():
     icon_text = _wrap_ok('')
     icon = qtile_extras_widget.TextBox(
-        **_pill([9, 0, 0, 9]),
+        **_pill([6, 0, 0, 6]),
         font=icon_font,
         padding=14,
         text="",
@@ -655,7 +657,7 @@ def spotify_widgets():
     )
     # Ugly workaround because the management of the prefix and suffix text for Mpris2 widget is very poor, and if
     # you have the scrolling text on, it scrolls to the full width of the widget which looks ugly with any decorations
-    end_cap = qtile_extras_widget.TextBox(**_pill([0, 9, 9, 0]), text="", padding=1)
+    end_cap = qtile_extras_widget.TextBox(**_pill([0, 6, 6, 0]), text="", padding=1)
     player = _SpotifyWidget(
         [(icon, icon_text), (end_cap, " ")],
         **_pill(0),
