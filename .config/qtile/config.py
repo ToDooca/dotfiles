@@ -737,7 +737,7 @@ def groupbox_widget():
         **decoration_group,
         # Propo gives icons their real width, so the highlight box is centered around them
         font=font.replace("Nerd Font", "Nerd Font Propo"),
-        fontsize=14,
+        fontsize=16,
         margin_y=3,
         margin_x=5,
         padding_y=1,
