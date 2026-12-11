@@ -107,6 +107,8 @@ themes = {
         "warn": "#f7768e",
         "accent": "#ece6f5",
         "highlight": "#e5cde9",
+        "bar_border": "#6a5e9c",
+        "subtext": "#bdb3dd",
         "ok": "#8fd6a6",
         "transparent": "#00000000",
         "bar": "#2a2540f0",
@@ -125,6 +127,9 @@ warn_pink = theme["warn"]
 light_pink = theme["accent"]
 # Bar border, current-workspace block and focused window border; softer than the accent text colour
 highlight = theme.get("highlight", light_pink)
+# Softer than the accent so only the clock stays bright on the bar
+bar_border = theme.get("bar_border", highlight)
+subtext = theme.get("subtext", light_pink)
 ok = theme.get("ok")
 picom_transparent = theme["transparent"]
 bar_background = theme["bar"]
@@ -327,7 +332,7 @@ groups.append(
 
 default_layout_settings = dict(
     border_focus=highlight,
-    border_normal=light_purple,
+    border_normal=bar_border,
     border_width=2,
 )
 
@@ -365,7 +370,7 @@ widget_defaults = dict(
 )
 
 # The bar window is transparent; every widget draws its slice of one rounded, bordered shape
-_bar_shape = RectDecoration(colour=bar_background, radius=10, filled=True, line_width=2, line_colour=highlight,
+_bar_shape = RectDecoration(colour=bar_background, radius=10, filled=True, line_width=2, line_colour=bar_border,
                             group=True)
 
 decoration_group = {
@@ -462,7 +467,7 @@ def _battery_widget(name, func, update_interval=30, **style):
         **decoration_group,
         **(style or dict(font=icon_font, fontsize=17)),
         name=name,
-        foreground=light_pink,
+        foreground=subtext,
         markup=True,
         update_interval=update_interval,
         func=func,
@@ -573,7 +578,7 @@ def brightness_widget():
     return qtile_extras_widget.GenPollText(
         **decoration_group,
         name="brightness",
-        foreground=light_pink,
+        foreground=subtext,
         markup=True,
         update_interval=1,
         func=_get_brightness,
@@ -613,7 +618,7 @@ def volume_widget():
     return qtile_extras_widget.GenPollText(
         **decoration_group,
         name="volume",
-        foreground=light_pink,
+        foreground=subtext,
         markup=True,
         update_interval=5,
         func=_get_volume,
@@ -655,7 +660,7 @@ def spotify_widgets():
         [(icon, icon_text), (end_cap, " ")],
         **_pill(0),
         name='spotify',
-        foreground=light_pink,
+        foreground=subtext,
         objname='org.mpris.MediaPlayer2.spotify',
         format='{xesam:title} - {xesam:artist}',
         width=160 if is_laptop else 230,
@@ -690,7 +695,7 @@ def keyboard_layout():
     return qtile_extras_widget.KeyboardLayout(
         **decoration_group,
         name="keyboardlayout",
-        foreground=light_pink,
+        foreground=subtext,
         configured_keyboards=['us', 'rs latin', 'rs']
     )
 
@@ -699,7 +704,7 @@ def ram_memory():
     return qtile_extras_widget.Memory(
         **decoration_group,
         width=80,
-        foreground=light_pink,
+        foreground=subtext,
         measure_mem='G',
         format='{MemUsed:.0f}{mm}/{MemTotal:.0f}{mm}',
         mouse_callbacks={mouse_left: lazy.spawn(terminal + ' -e htop')},
@@ -716,7 +721,7 @@ def check_package_updates():
         # Re-layouts (e.g. screen reconfigures on the laptop) reset the text to foreground, so make it the update colour
         foreground=warn_pink,
         colour_have_updates=warn_pink,
-        colour_no_updates=light_pink,
+        colour_no_updates=subtext,
         mouse_callbacks={mouse_left: lazy.spawn(terminal + ' -e yay -Syu')},
     )
 
@@ -732,7 +737,7 @@ def datetime_widget():
 def thermal_sensor():
     return qtile_extras_widget.ThermalZone(
         **decoration_group,
-        fgcolor_normal=light_pink,
+        fgcolor_normal=subtext,
         high=60,
         crit=85,
         format='{temp}°C',
@@ -753,7 +758,7 @@ def cpu_widget():
     return qtile_extras_widget.CPU(
         **decoration_group,
         format='{load_percent}%',
-        foreground=light_pink,
+        foreground=subtext,
     )
 
 
@@ -769,11 +774,11 @@ def groupbox_widget():
         rules=[
             # when(urgent=True) is never checked by GroupBoxRule._match, so test it directly
             GroupBoxRule(text_colour=warn_pink).when(func=lambda rule, box: box.urgent),
-            GroupBoxRule(block_colour=highlight, block_corner_radius=6, text_colour=bar_background[:7],
+            GroupBoxRule(block_colour=purple, block_corner_radius=6, text_colour=bar_background[:7],
                          visible=True).when(screen=GroupBoxRule.SCREEN_THIS),
-            GroupBoxRule(block_colour=light_purple, block_corner_radius=6, text_colour=light_pink,
+            GroupBoxRule(block_colour=light_purple, block_corner_radius=6, text_colour=subtext,
                          visible=True).when(screen=GroupBoxRule.SCREEN_OTHER),
-            GroupBoxRule(text_colour=light_pink, visible=True).when(occupied=True),
+            GroupBoxRule(text_colour=subtext, visible=True).when(occupied=True),
             GroupBoxRule(visible=False),
         ],
     )

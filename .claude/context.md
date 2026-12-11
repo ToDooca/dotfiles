@@ -35,8 +35,12 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   (floating 36 px bar, 8 px gaps, top margin 5 px, FiraCode Nerd Font Bold everywhere). `purple` is the old look.
   - midnight palette: base `#221e33` (bar `#2a2540f0`, lightened for the eyes), pills/surface `#3e3563`, secondary/border `#5a4e8c`,
     primary `#b8a8ee`, muted `#a39bc4`, text `#ece6f5`, warn `#f7768e`, ok `#8fd6a6`.
-  - Qtile-only `highlight` `#e5cde9` (softer pink-white): focused window border, bar border, current-workspace
-    block. The user rejected brighter white (`#ece6f5`) and pinker shades (`#e6c3e3`, `#deb3dc`).
+  - Qtile-only colours, tuned for eye comfort (the user found high contrast painful):
+    - `highlight` `#e5cde9`: focused window border only. The user rejected brighter white (`#ece6f5`) and
+      pinker shades (`#e6c3e3`, `#deb3dc`).
+    - `bar_border` `#6a5e9c`: bar outline and inactive window borders (kept identical on purpose).
+    - `subtext` `#bdb3dd`: all bar values; only the clock stays bright `#ece6f5`.
+    - The current-workspace block is lavender `#b8a8ee` (primary).
   - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij
     (`du-purple` theme). Change them together.
   - The user found the first darker version hard on the eyes: keep clear contrast between bar and pills,
@@ -55,11 +59,11 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   - A `mod+ctrl+r` restart restores the previous session's group labels, so a `startup` hook reapplies the
     configured labels.
 - Bar style (modeled on a r/unixporn KDE bar): the bar window is transparent and every widget carries the same
-  grouped `_bar_shape` RectDecoration (fill = bar colour, radius 10, 2 px `highlight` border), so together they draw
+  grouped `_bar_shape` RectDecoration (fill = bar colour, radius 10, 2 px `bar_border` outline), so together they draw
   one rounded bordered bar. The end spacers are 12 px; narrower than the radius clips the corners.
   - No pills except Spotify (`_pill`, padding_y 7). The Spotify pill decoration is NOT grouped: a second group
     decoration would split the bar shape. Groups of widgets are separated by thin `divider()` Seps.
-  - Workspaces (GroupBox2 rules): filled `highlight` block on this screen's group, dim `#5a4e8c` block for a group
+  - Workspaces (GroupBox2 rules): filled lavender block on this screen's group, dim `#5a4e8c` block for a group
     shown on another monitor, plain text for occupied groups, empty groups hidden. No underlines (user removed them).
     `when(urgent=True)` is never checked by qtile-extras, so urgency uses a `func` rule.
   - `_SpotifyWidget` hides the icon and end cap when Mpris2 text is empty (paused or stopped), so the pill vanishes.
