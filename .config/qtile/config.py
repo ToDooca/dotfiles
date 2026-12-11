@@ -102,14 +102,14 @@ themes = {
     },
     # Refined purple; same palette in alacritty, rofi, dunst and zellij
     "midnight": {
-        "primary": "#a594d6",
-        "secondary": "#3b3458",
-        "background": "#2b2544",
+        "primary": "#b8a8ee",
+        "secondary": "#5a4e8c",
+        "background": "#3e3563",
         "warn": "#f7768e",
         "accent": "#ece6f5",
         "ok": "#8fd6a6",
         "transparent": "#00000000",
-        "bar": "#1a1726e0",
+        "bar": "#221e33f0",
         "font": "FiraCode Nerd Font Bold",
         "gap": 8,
     },

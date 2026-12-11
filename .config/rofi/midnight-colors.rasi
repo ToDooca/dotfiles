@@ -1,10 +1,10 @@
 /* Refined purple palette, shared with qtile ("midnight"), alacritty, dunst and zellij */
 * {
-    bg:        #1a1726e6;
-    surface:   #2b2544;
-    border:    #3b3458;
-    muted:     #8a80aa;
-    primary:   #a594d6;
+    bg:        #221e33e6;
+    surface:   #3e3563;
+    border:    #5a4e8c;
+    muted:     #a39bc4;
+    primary:   #b8a8ee;
     text:      #ece6f5;
     warn:      #f7768e;
     ok:        #8fd6a6;

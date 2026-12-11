@@ -2,7 +2,7 @@
 draw_bold_text_with_bright_colors = true
 
 [colors.bright]
-black = "#5b5380"
+black = "#7a70a8"
 blue = "#9fb4f0"
 cyan = "#a3e0ef"
 green = "#a6e3b8"
@@ -12,26 +12,26 @@ white = "#f5f0fa"
 yellow = "#f8d49e"
 
 [colors.normal]
-black = "#2b2544"
+black = "#3e3563"
 blue = "#7aa2f7"
 cyan = "#89d4e8"
 green = "#8fd6a6"
-magenta = "#a594d6"
+magenta = "#b8a8ee"
 red = "#f7768e"
 white = "#ece6f5"
 yellow = "#f2c18a"
 
 [colors.primary]
-background = "#1a1726"
+background = "#221e33"
 foreground = "#ece6f5"
 
 [colors.selection]
-background = "#3b3458"
+background = "#5a4e8c"
 text = "CellForeground"
 
 [colors.cursor]
-cursor = "#a594d6"
-text = "#1a1726"
+cursor = "#b8a8ee"
+text = "#221e33"
 
 [env]
 TERM = "xterm-256color"

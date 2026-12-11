@@ -55,7 +55,7 @@
     frame_width = 2
 
     # Defines color of the frame around the notification window.
-    frame_color = "#3b3458"
+    frame_color = "#5a4e8c"
 
     # Define a color for the separator.
     # possible values are:
@@ -239,21 +239,21 @@
     per_monitor_dpi = false
 
 [urgency_low]
-    background = "#1a1726e6"
-    foreground = "#8a80aa"
+    background = "#221e33e6"
+    foreground = "#a39bc4"
     # IMPORTANT: colors have to be defined in quotation marks.
     # Otherwise the "#" and following would be interpreted as a comment.
     timeout = 5
     # Icon for notifications with low urgency, uncomment to enable
 
 [urgency_normal]
-    background = "#1a1726e6"
+    background = "#221e33e6"
     foreground = "#ece6f5"
     timeout = 5
     # Icon for notifications with normal urgency, uncomment to enable
 
 [urgency_critical]
-    background = "#2b2544"
+    background = "#3e3563"
     foreground = "#ece6f5"
     frame_color = "#f7768e"
     timeout = 5
