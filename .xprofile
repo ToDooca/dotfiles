@@ -1,4 +1,7 @@
-xrandr --output DisplayPort-0 --primary --mode 1920x1080 --rate 180.00 --auto --output HDMI-A-0 --left-of DisplayPort-0 --output DisplayPort-2 --right-of DisplayPort-0
+# Desktop monitor layout; skipped on the laptop where these outputs don't exist
+if xrandr | grep -q "^DisplayPort-0 connected"; then
+    xrandr --output DisplayPort-0 --primary --mode 1920x1080 --rate 180.00 --auto --output HDMI-A-0 --left-of DisplayPort-0 --output DisplayPort-1 --right-of DisplayPort-0
+fi
 xmodmap ~/.Xmodmap
 export CODE="$HOME/.local/src"
 export PATH="$HOME/.local/bin:$PATH"

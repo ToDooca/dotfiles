@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Called from the yazi sidebar: types "@file" references for the selected files into the Claude pane
+root="${AGENT_PROJECT:-$PWD}"
+refs=""
+for f in "$@"; do
+    refs+="@$(realpath --relative-to="$root" "$f") "
+done
+[[ -z "$refs" ]] && exit 0
+zellij action move-focus right
+zellij action write-chars "$refs"

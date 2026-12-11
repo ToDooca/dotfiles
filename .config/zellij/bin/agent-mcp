@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# "mcp" tab: menu around `claude mcp` so servers can be added without remembering the syntax
+CATALOG="${XDG_CONFIG_HOME:-$HOME/.config}/zellij/agents/mcp-servers.tsv"
+CODE="${CODE:-$HOME/.local/src}"
+
+bold=$'\e[1m' dim=$'\e[2m' pink=$'\e[38;2;233;213;218m' warn=$'\e[38;2;255;86;119m' reset=$'\e[0m'
+
+menu() {
+    fzf --reverse --height=100% --no-multi --prompt="$1> " --header="${2:-}" --with-nth="${3:-1..}" --delimiter=$'\t'
+}
+
+pause() {
+    printf '\n%sPress Enter to go back to the menu%s' "$dim" "$reset"
+    read -r _
+}
+
+# Scope decides where the server is saved: user = every project, project = .mcp.json (commit it), local = only you in this project
+pick_scope() {
+    printf 'user\tAll projects (~/.claude.json)\nproject\tThis project, shared via .mcp.json in git\nlocal\tThis project, only for you\n' |
+        menu scope "Where should the server be available?" | cut -f1
+}
+
+pick_dir() {
+    { printf '%s\n' "$HOME"; fd --type d --max-depth 2 --min-depth 1 . "$CODE" 2>/dev/null | sed 's:/$::'; } |
+        fzf --reverse --height=100% --prompt='project> ' --header='Which project?'
+}
+
+fill_placeholders() {
+    local text=$1 key value
+    while [[ "$text" =~ \{([A-Z_]+)\} ]]; do
+        key=${BASH_REMATCH[1]}
+        read -r -p "${pink}${key}${reset}: " value
+        text=${text//\{$key\}/$value}
+    done
+    printf '%s' "$text"
+}
+
+# Shows the exact command, asks for confirmation, then runs it from the right directory
+run_add() {
+    local dir=$1
+    shift
+    printf '\n%s$ (cd %s && %s)%s\n' "$bold" "$dir" "$*" "$reset"
+    read -r -p "Run it? [Y/n] " ok
+    [[ "$ok" =~ ^[Nn] ]] && return
+    (cd "$dir" && "$@") && printf '\n%sAdded.%s OAuth servers: run /mcp inside Claude to log in.\n' "$pink" "$reset"
+}
+
+target_dir() {
+    if [[ "$1" == "user" ]]; then
+        printf '%s' "$HOME"
+    else
+        pick_dir
+    fi
+}
+
+add_from_catalog() {
+    local line name transport target header scope dir
+    line=$(grep -v '^#' "$CATALOG" | awk -F'\t' '{printf "%s\t%s\t%s\t%s\t%-20s %s\n", $1, $2, $3, $4, $1, $5}' |
+        menu catalog "Pick a server (edit $CATALOG to add more)" 5) || return
+    # cut instead of read: read collapses the empty header column (tab counts as whitespace)
+    name=$(cut -f1 <<<"$line")
+    transport=$(cut -f2 <<<"$line")
+    target=$(cut -f3 <<<"$line")
+    header=$(cut -f4 <<<"$line")
+    scope=$(pick_scope) || return
+    [[ -z "$scope" ]] && return
+    dir=$(target_dir "$scope") || return
+    [[ -z "$dir" ]] && return
+    target=$(fill_placeholders "$target")
+    local cmd=(claude mcp add --scope "$scope")
+    if [[ "$transport" == "http" ]]; then
+        cmd+=(--transport http)
+        [[ -n "$header" ]] && cmd+=(--header "$(fill_placeholders "$header")")
+        cmd+=("$name" "$target")
+    else
+        read -r -a parts <<<"$target"
+        cmd+=("$name" -- "${parts[@]}")
+    fi
+    run_add "$dir" "${cmd[@]}"
+    pause
+}
+
+add_custom() {
+    local name transport target scope dir
+    read -r -p "Server name: " name
+    [[ -z "$name" ]] && return
+    transport=$(printf 'stdio\tA local command (npx, uvx, a binary)\nhttp\tA remote URL\n' | menu transport | cut -f1)
+    [[ -z "$transport" ]] && return
+    if [[ "$transport" == "http" ]]; then
+        read -r -p "URL: " target
+    else
+        read -r -p "Command (e.g. npx -y some-mcp-server): " target
+    fi
+    [[ -z "$target" ]] && return
+    scope=$(pick_scope)
+    [[ -z "$scope" ]] && return
+    dir=$(target_dir "$scope")
+    [[ -z "$dir" ]] && return
+    if [[ "$transport" == "http" ]]; then
+        run_add "$dir" claude mcp add --scope "$scope" --transport http "$name" "$target"
+    else
+        read -r -a parts <<<"$target"
+        run_add "$dir" claude mcp add --scope "$scope" "$name" -- "${parts[@]}"
+    fi
+    pause
+}
+
+list_servers() {
+    local dir
+    dir=$(pick_dir) || return
+    [[ -z "$dir" ]] && return
+    printf '%sServers visible from %s:%s\n\n' "$bold" "$dir" "$reset"
+    (cd "$dir" && claude mcp list)
+    pause
+}
+
+remove_server() {
+    local dir name scope
+    dir=$(pick_dir) || return
+    [[ -z "$dir" ]] && return
+    (cd "$dir" && claude mcp list)
+    printf '\n'
+    read -r -p "Name to remove: " name
+    [[ -z "$name" ]] && return
+    scope=$(pick_scope)
+    [[ -z "$scope" ]] && return
+    (cd "$dir" && claude mcp remove --scope "$scope" "$name")
+    pause
+}
+
+while true; do
+    clear
+    printf '%s  MCP servers for Claude Code%s\n' "$bold" "$reset"
+    printf '%s  Inside Claude: /mcp shows status and handles OAuth logins%s\n\n' "$dim" "$reset"
+    choice=$(printf 'add\tAdd a server from the catalog\ncustom\tAdd a custom server\nlist\tList servers for a project\nremove\tRemove a server\nedit\tEdit the catalog\n' |
+        menu mcp "" 2 | cut -f1) || true
+    case "$choice" in
+        add) add_from_catalog ;;
+        custom) add_custom ;;
+        list) list_servers ;;
+        remove) remove_server ;;
+        edit) "${EDITOR:-nano}" "$CATALOG" ;;
+        *) printf '%sPress Enter to reopen the menu%s' "$dim" "$reset"; read -r _ ;;
+    esac
+done

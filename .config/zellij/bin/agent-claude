@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Right pane of a project tab: Claude Code named after the project, then a shell in the same dir
+claude --name "$(basename "$PWD")" "$@"
+exec "${SHELL:-zsh}"

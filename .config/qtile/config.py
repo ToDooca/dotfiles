@@ -25,6 +25,26 @@ control = "control"
 mouse_left = "Button1"
 mouse_middle = "Button2"
 mouse_right = "Button3"
+scroll_up = "Button4"
+scroll_down = "Button5"
+
+_POWER_SUPPLY_DIR = "/sys/class/power_supply"
+_BACKLIGHT_DIR = "/sys/class/backlight"
+_NET_DIR = "/sys/class/net"
+
+
+def _first_entry(path, predicate=lambda entry: True):
+    try:
+        return next((e for e in sorted(os.listdir(path)) if predicate(e)), None)
+    except OSError:
+        return None
+
+
+# Same config runs on the desktop and the laptop; hardware decides which widgets/keys load
+laptop_battery = _first_entry(_POWER_SUPPLY_DIR, lambda e: e.startswith("BAT"))
+backlight = _first_entry(_BACKLIGHT_DIR)
+wifi_iface = _first_entry(_NET_DIR, lambda e: os.path.isdir(os.path.join(_NET_DIR, e, "wireless")))
+is_laptop = laptop_battery is not None
 
 
 def _player(action, players="spotify,%any"):
@@ -41,6 +61,21 @@ def _toggle_notifications(qtile):
     notif = qtile.widgets_map.get("notifications")
     if notif is not None:
         notif.force_update()
+
+
+_AGENT_BIN = os.path.expanduser("~/.config/zellij/bin/agent")
+
+
+@lazy.function
+def _agents_workspace(qtile):
+    # Reuse the open agents terminal; the zellij session itself survives the window being closed
+    group = qtile.groups_map["5"]
+    group.toscreen()
+    for win in group.windows:
+        if "agents" in (win.get_wm_class() or []):
+            group.focus(win)
+            return
+    qtile.spawn([terminal, "--class", "agents", "-e", _AGENT_BIN])
 
 
 #   ____      _
@@ -102,6 +137,7 @@ keys = [
     Key([mod, shift], "x",          lazy.spawn('xkill'),                      desc="Launch xkill"),
     Key([mod, shift], "p",          lazy.spawn('killall picom'),              desc="turn off picom"),
     Key([mod, shift], "c",          lazy.group['6'].toscreen(),               desc="go to coding group"),
+    Key([mod, shift], "a",          _agents_workspace,                        desc="Agentic workspace (zellij + claude)"),
     Key([mod], "p",                 lazy.spawn('picom')),
     Key([mod, alt], "l",            lazy.spawn('lutris')),
     Key([mod, alt], "d",            lazy.spawn('discord')),
@@ -127,7 +163,7 @@ keys = [
     Key([mod, alt], "Right",        lazy.layout.grow_right(),                 desc="Grow window to the right"),
     Key([mod, alt], "Down",         lazy.layout.grow_down(),                  desc="Grow window down"),
     Key([mod, alt], "Up",           lazy.layout.grow_up(),                    desc="Grow window up"),
-    Key([mod], "n",                 lazy.layout.normalize(),                  desc="Reset all window sizes"),
+    Key([mod, control], "f",        lazy.layout.normalize(),                  desc="Reset all window sizes"),
 
     # Toggle between monitors
     Key([mod], "x",                 lazy.to_screen(0),                        desc='Keyboard focus to monitor 1'),
@@ -190,6 +226,12 @@ keys = [
     Key([mod, shift], "Return",           lazy.layout.toggle_split()),
 
 ]
+
+if backlight:
+    keys.extend([
+        Key([], "XF86MonBrightnessUp",   lazy.spawn("brightnessctl set 5%+"),                desc="Brightness up"),
+        Key([], "XF86MonBrightnessDown", lazy.spawn("brightnessctl --min-value=1 set 5%-"),  desc="Brightness down"),
+    ])
 # @formatter:on
 #   ____
 #  / ___|_ __ ___  _   _ _ __  ___
@@ -203,7 +245,7 @@ groups = [
     Group('2', layout="columns"),
     Group('3', layout="columns"),
     Group('4', layout="columns"),
-    Group('5', layout="columns"),
+    Group('5', layout="columns", matches=[Match(wm_class="agents")]),
     Group('6', layout="stack", matches=[
         Match(wm_class="jetbrains-idea"),
         Match(wm_class="jetbrains-webstorm"),
@@ -213,6 +255,7 @@ groups = [
         Match(wm_class="steam"),
         Match(wm_class="net.lutris.Lutris"),
         Match(wm_class="battle.net.exe"),
+        Match(wm_class="steam_app_default", title="Battle.net"),
         Match(wm_class="hearthstone.exe"),
         Match(wm_class="hearthstonedecktracker.exe"),
     ]),
@@ -278,7 +321,11 @@ layouts = [
     ),
     layout.MonadWide(
         **default_layout_settings
-    )
+    ),
+    # Used by group 7 (games)
+    layout.Max(
+        **default_layout_settings
+    ),
 ]
 
 # __        ___     _            _
@@ -397,7 +444,6 @@ def headset_battery():
 
 
 
-_POWER_SUPPLY_DIR = "/sys/class/power_supply"
 _LOGITECH_MOUSE_MODEL = "G502 X"
 
 
@@ -450,6 +496,95 @@ def get_logitech_mouse_battery():
 
 def mouse_battery():
     return _battery_widget("mouse_battery", get_logitech_mouse_battery, update_interval=5)
+
+
+def _small(text):
+    return '<span size="small">{}</span>'.format(text)
+
+
+_LOW_BATTERY = 15
+_low_battery_notified = False
+
+
+def _get_laptop_battery():
+    global _low_battery_notified
+    path = os.path.join(_POWER_SUPPLY_DIR, laptop_battery)
+    capacity = _read_sysfs(os.path.join(path, "capacity"))
+    status = (_read_sysfs(os.path.join(path, "status")) or "Unknown").lower()
+    pct = int(capacity) if capacity and capacity.isdigit() else None
+    if status == "discharging" and pct is not None and pct < _LOW_BATTERY:
+        if not _low_battery_notified:
+            subprocess.Popen(["notify-send", "-u", "critical", "Low battery", "{}% remaining".format(pct)])
+            _low_battery_notified = True
+    else:
+        _low_battery_notified = False
+    icon = _battery_icon(pct, status)
+    return icon if pct is None else icon + _small(" {}%".format(pct))
+
+
+def laptop_battery_widget():
+    return _battery_widget("laptop_battery", _get_laptop_battery)
+
+
+def _get_brightness():
+    path = os.path.join(_BACKLIGHT_DIR, backlight)
+    try:
+        now = int(_read_sysfs(os.path.join(path, "brightness")))
+        peak = int(_read_sysfs(os.path.join(path, "max_brightness")))
+        return "{}%".format(round(100 * now / peak))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return _wrap_warn('')
+
+
+def brightness_widget():
+    return qtile_extras_widget.GenPollText(
+        **decoration_group,
+        name="brightness",
+        foreground=light_pink,
+        markup=True,
+        update_interval=1,
+        func=_get_brightness,
+        mouse_callbacks={
+            scroll_up: lazy.spawn("brightnessctl set 5%+"),
+            scroll_down: lazy.spawn("brightnessctl --min-value=1 set 5%-"),
+        },
+    )
+
+
+_WIFI_ICONS = ['󰤯', '󰤟', '󰤢', '󰤥', '󰤨']
+
+
+def _get_wifi():
+    try:
+        result = subprocess.run(
+            ["nmcli", "-t", "-f", "IN-USE,SIGNAL,SSID", "device", "wifi", "list",
+             "ifname", wifi_iface, "--rescan", "no"],
+            capture_output=True, text=True, timeout=2,
+        )
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        return _wrap_warn('󰤫')
+    for line in result.stdout.splitlines():
+        in_use, signal, ssid = line.split(":", 2)
+        if in_use != "*":
+            continue
+        level = min(int(signal) // 20, 4) if signal.isdigit() else 0
+        ssid = ssid.replace("\\:", ":")
+        return _WIFI_ICONS[level] + _small(" " + (ssid[:12] + "…" if len(ssid) > 13 else ssid))
+    return _wrap_warn('󰤮')
+
+
+def wifi_widget():
+    return qtile_extras_widget.GenPollText(
+        **decoration_group,
+        name="wifi",
+        foreground=light_pink,
+        font='Fira Code',
+        fontsize=17,
+        markup=True,
+        update_interval=10,
+        func=_get_wifi,
+        mouse_callbacks={mouse_left: lazy.spawn(terminal + " -e nmtui")},
+    )
 
 
 def spotify_icon():
@@ -587,27 +722,49 @@ def groupbox_widget():
 # |____/ \___|_|  \___|\___|_| |_|___/
 
 
-_shared_widgets = {
-    "headset_battery": headset_battery(),
-    "mouse_battery": mouse_battery(),
-    "datetime_widget": datetime_widget(),
-    "notification_widget": notification_widget(),
-    "keyboard_layout": keyboard_layout(),
-    "ram_memory": ram_memory(),
-    "cpu_widget": cpu_widget(),
-    "thermal_sensor": thermal_sensor(),
-}
+def _make_shared_widgets():
+    shared = {
+        "datetime_widget": datetime_widget(),
+        "notification_widget": notification_widget(),
+        "keyboard_layout": keyboard_layout(),
+        "ram_memory": ram_memory(),
+        "cpu_widget": cpu_widget(),
+        "thermal_sensor": thermal_sensor(),
+    }
+    if is_laptop:
+        shared["laptop_battery"] = laptop_battery_widget()
+        if backlight:
+            shared["brightness"] = brightness_widget()
+        if wifi_iface:
+            shared["wifi"] = wifi_widget()
+    else:
+        shared["headset_battery"] = headset_battery()
+        shared["mouse_battery"] = mouse_battery()
+    return shared
 
 
-def screen_widgets(primary=False):
+def device_widgets(shared):
+    if not is_laptop:
+        return [
+            widget_icon('󰋋'),
+            shared["headset_battery"],
+            widget_icon('󰍽'),
+            shared["mouse_battery"],
+        ]
+    widgets = [shared["laptop_battery"]]
+    if "brightness" in shared:
+        widgets += [widget_icon('󰃠'), shared["brightness"]]
+    if "wifi" in shared:
+        widgets += [spacer(3), shared["wifi"]]
+    return widgets
+
+
+def screen_widgets(shared, primary=False):
     widgets = [
         spacer(7),
         groupbox_widget(),
         spacer(3),
-        widget_icon('󰋋'),
-        _shared_widgets["headset_battery"],
-        widget_icon('󰍽'),
-        _shared_widgets["mouse_battery"],
+        *device_widgets(shared),
         spacer(3),
         spotify_icon(),
         spotify_widget(),
@@ -615,12 +772,12 @@ def screen_widgets(primary=False):
         spacer(3),
         widget.Spacer(),
         widget_icon('󰃰'),
-        _shared_widgets["datetime_widget"],
+        shared["datetime_widget"],
         widget.Spacer(),
-        _shared_widgets["notification_widget"],
+        shared["notification_widget"],
         spacer(3),
         widget_icon(''),
-        _shared_widgets["keyboard_layout"],
+        shared["keyboard_layout"],
     ]
     if primary:
         widgets.extend([
@@ -635,21 +792,23 @@ def screen_widgets(primary=False):
     return widgets + [
         spacer(3),
         widget_icon(' '),
-        _shared_widgets["ram_memory"],
+        shared["ram_memory"],
         spacer(3),
         widget_icon(''),
-        _shared_widgets["cpu_widget"],
+        shared["cpu_widget"],
         widget_icon(''),
-        _shared_widgets["thermal_sensor"],
+        shared["thermal_sensor"],
         spacer(7),
     ]
 
 
-# Change `range(3)` to `range(2)` for a two-monitor setup.
-screens = [
-    Screen(top=bar.Bar(screen_widgets(primary=(i == 0)), 38, background=picom_transparent))
-    for i in range(3)
-]
+# One bar per connected monitor; Qtile calls this again whenever monitors are added or removed
+def generate_screens(outputs):
+    shared = _make_shared_widgets()
+    return [
+        Screen(top=bar.Bar(screen_widgets(shared, primary=(i == 0)), 38, background=picom_transparent))
+        for i in range(max(len(outputs), 1))
+    ]
 
 #  __  __
 # |  \/  | ___  _   _ ___  ___
@@ -671,6 +830,14 @@ mouse = [
 # |  _  | (_) | (_) |   <\__ \
 # |_| |_|\___/ \___/|_|\_\___/
 
+# Floated, sized (fraction of the screen) and centered when they open
+_battle_net = Match(wm_class="steam_app_default", title="Battle.net")  # Battle.net through Lutris/Proton
+_centered_floats = [
+    (Match(wm_class="corectrl"), (0.6, 0.75)),
+    (Match(wm_class="battle.net.exe"), (0.7, 0.8)),
+    (_battle_net, (0.7, 0.8)),
+]
+
 floating_layout = layout.Floating(
     float_rules=[
         # Run the utility of `xprop` to see the wm class and name of an X client.
@@ -682,6 +849,7 @@ floating_layout = layout.Floating(
         Match(wm_class="net.lutris.Lutris"),
         Match(wm_class="battle.net.exe"),
         Match(wm_class="hearthstonedecktracker.exe"),
+        *[match for match, _ in _centered_floats],
         Match(wm_class="transmission-qt"),
         Match(wm_class="zoom"),
         Match(wm_class="confirmreset"),  # gitk
@@ -699,9 +867,22 @@ auto_fullscreen = True
 follow_mouse_focus = False
 cursor_warp = False
 focus_on_window_activation = "never"
-reconfigure_screens = False
+# Laptop monitors come and go; the desktop keeps its fixed 3-monitor bars
+reconfigure_screens = is_laptop
 auto_minimize = False
 wmname = "LG3D"
+
+# wm_class -> (width, height) as a fraction of the screen
+@hook.subscribe.client_managed
+def _center_floats(client):
+    size = next((s for match, s in _centered_floats if match.compare(client)), None)
+    if size is None or not client.floating:
+        return
+    # the window may land on a group that isn't visible yet (e.g. group 7)
+    screen = (client.group and client.group.screen) or qtile.current_screen
+    w, h = int(screen.width * size[0]), int(screen.height * size[1])
+    client.set_size_floating(w, h)
+    client.set_position_floating(screen.x + (screen.width - w) // 2, screen.y + (screen.height - h) // 2)
 
 #  ____  _             _
 # / ___|| |_ __ _ _ __| |_ _   _ _ __

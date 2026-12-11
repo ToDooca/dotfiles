@@ -1,0 +1,18 @@
+// One project tab: yazi file tree on the left, Claude Code on the right
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
+        }
+        children
+        pane size=2 borderless=true {
+            plugin location="status-bar"
+        }
+    }
+    tab {
+        pane split_direction="vertical" {
+            pane name="files" size="22%" command="agent-files"
+            pane name="claude" command="agent-claude" focus=true
+        }
+    }
+}

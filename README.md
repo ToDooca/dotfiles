@@ -24,7 +24,7 @@ You will also find that I have a neovim config as well, which I don't use as my 
 
 ### Qtile setup
 
-The Qtile config provides a top bar across 3 screens with a scratchpad for dropdown terminals and apps. Keybind summary (mod = Super/Windows key):
+The Qtile config provides a top bar on every connected screen with a scratchpad for dropdown terminals and apps. Keybind summary (mod = Super/Windows key):
 
 | Keybind | Action |
 |---------|--------|
@@ -40,11 +40,25 @@ The Qtile config provides a top bar across 3 screens with a scratchpad for dropd
 
 **Widgets:** GroupBox, headset battery, mouse battery (Logitech G502 X Lightspeed, read from the kernel `hidpp_battery` sysfs node), notifications, Spotify/Mpris2, clock, calendar, package updates, keyboard layout, RAM, CPU, thermal sensor. Systray on primary screen only.
 
-**Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications).
+**Desktop and laptop from one branch:** the config checks the hardware at startup. If `/sys/class/power_supply/BAT*` exists it loads the laptop widgets (battery with a low-battery notification, backlight brightness, Wi-Fi) and brightness keys instead of the headset/mouse widgets. Bars are generated per connected monitor, and on the laptop they are rebuilt when monitors are plugged in or removed.
+
+**Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications), `brightnessctl` and NetworkManager/`nmcli` (laptop brightness and Wi-Fi).
 
 **Theme switching:** Set `QTILE_THEME` environment variable (e.g. `purple`) or edit `THEME` in `config.py` to switch themes.
 
 Nerdfont is used for icons in all of my config files, as well as the FiraCode font.
+
+### Agentic workspace (group 5)
+
+`mod+shift+a` opens (or focuses) an Alacritty window on group 5 attached to a persistent [Zellij](https://zellij.dev/) session called `agents`:
+
+- one tab per project, with a [yazi](https://yazi-rs.github.io/) file tree on the left and Claude Code on the right
+- `Alt+a` opens a project picker (fzf over `$CODE`) and adds a tab, or focuses it if it's already open
+- a `help` tab with a cheat sheet (Claude flags, slash commands like `/goal`, zellij and yazi keys)
+- an `mcp` tab with a menu around `claude mcp add/list/remove`, driven by `.config/zellij/agents/mcp-servers.tsv`
+- `@` in the file tree types `@path` for the selected files into the Claude pane
+
+Closing the window only detaches; the session and every Claude keep running. Everything lives in `.config/zellij/` (scripts in `bin/`, sidebar yazi config in `yazi/`). Needs `zellij`, `yazi`, `fzf`, `fd` and `claude`; `glow` is optional for a nicer cheat sheet. Link it with `ln -s ~/.local/src/sh/dotfiles/.config/zellij ~/.config/zellij`.
 
 ## <font color="teal">Installation:</font>
 

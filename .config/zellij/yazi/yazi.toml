@@ -1,0 +1,11 @@
+# Sidebar-only yazi config (loaded via YAZI_CONFIG_HOME from bin/agent-files)
+[mgr]
+ratio = [0, 1, 0]
+show_hidden = true
+sort_dir_first = true
+
+[opener]
+# Files open in a floating zellij pane so the narrow sidebar stays a file tree
+edit = [
+	{ run = "zellij edit --floating %s", desc = "Edit in floating pane", for = "unix" },
+]

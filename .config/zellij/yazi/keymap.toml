@@ -1,0 +1,4 @@
+[[mgr.prepend_keymap]]
+on = "@"
+run = "shell -- agent-mention %s"
+desc = "Mention selected files in Claude (@path)"

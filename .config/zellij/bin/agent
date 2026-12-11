@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Agentic workspace launcher.
+#   agent            outside zellij: attach to the "agents" session, creating it (with a project picker) if needed
+#                    inside zellij:  pick a project and open/focus its Claude tab (bound to Alt+a)
+#   agent <dir>      same, but skip the picker
+set -euo pipefail
+
+AGENTS_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/zellij"
+export PATH="$AGENTS_HOME/bin:$PATH"
+SESSION="${AGENTS_SESSION:-agents}"
+CODE="${CODE:-$HOME/.local/src}"
+
+pick_project() {
+    local out query choice
+    # --print-query lets you type a path that isn't in the list
+    out=$({
+        printf '%s\n' "$PWD"
+        fd --type d --max-depth 2 --min-depth 1 . "$CODE" 2>/dev/null | sed 's:/$::'
+    } | awk '!seen[$0]++' | fzf --print-query --reverse --height=100% \
+            --prompt='project> ' --header='Enter: open Claude tab  ·  Esc: cancel' \
+            --preview='ls -A --color=always {}' --preview-window=right,40%) || true
+    query=$(sed -n 1p <<<"$out")
+    choice=$(sed -n 2p <<<"$out")
+    [[ -z "$choice" && -n "$query" ]] && choice="${query/#\~/$HOME}"
+    if [[ -n "$choice" && -d "$choice" ]]; then
+        realpath "$choice"
+    fi
+}
+
+# Needs an attached client: a detached session has no size, so the tab's panes don't fit
+open_tab() {
+    local dir=$1 name
+    name=$(basename "$dir")
+    if zellij --session "$SESSION" action query-tab-names 2>/dev/null | grep -qxF "$name"; then
+        zellij --session "$SESSION" action go-to-tab-name "$name"
+    else
+        zellij --session "$SESSION" action new-tab --layout "$AGENTS_HOME/layouts/agent-tab.kdl" --name "$name" --cwd "$dir" >/dev/null
+    fi
+}
+
+session_exists() {
+    zellij list-sessions --short --no-formatting 2>/dev/null | grep -qxF "$SESSION"
+}
+
+client_attached() {
+    zellij --session "$SESSION" action list-clients 2>/dev/null | tail -n +2 | grep -q .
+}
+
+dir=""
+start=false
+if [[ "${1:-}" == "--start" ]]; then
+    start=true
+    shift
+fi
+if [[ $# -gt 0 ]]; then
+    dir=$(realpath "$1")
+fi
+
+if [[ -n "${ZELLIJ:-}" ]]; then
+    SESSION="${ZELLIJ_SESSION_NAME:-$SESSION}"
+    # --start: the first tab of a new session; the outer launcher passes the project via the environment
+    if $start && [[ -z "$dir" ]]; then
+        dir="${AGENT_START_DIR:-}"
+    fi
+    [[ -z "$dir" ]] && dir=$(pick_project)
+    [[ -n "$dir" ]] && open_tab "$dir"
+    exit 0
+fi
+
+if ! session_exists; then
+    export AGENT_START_DIR="$dir"
+    exec zellij --session "$SESSION" --new-session-with-layout "$AGENTS_HOME/layouts/agents.kdl"
+fi
+
+if [[ -n "$dir" ]] && ! client_attached; then
+    # open the tab once this terminal has attached and given the session a size
+    (
+        for _ in $(seq 50); do
+            sleep 0.2
+            if client_attached; then
+                open_tab "$dir"
+                break
+            fi
+        done
+    ) >/dev/null 2>&1 &
+elif [[ -n "$dir" ]]; then
+    open_tab "$dir"
+fi
+exec zellij attach "$SESSION"

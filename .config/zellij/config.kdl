@@ -1,0 +1,40 @@
+// Zellij config, only overrides; everything else uses the built-in defaults.
+// Agentic workspace (Qtile group 5, mod+shift+a) is launched by bin/agent with layouts/agents.kdl
+
+theme "du-purple"
+
+themes {
+    du-purple {
+        fg "#e9d5da"
+        bg "#4d4c7d"
+        black "#212034"
+        red "#ff5677"
+        green "#1ab96d"
+        yellow "#f2a783"
+        blue "#7e9ba9"
+        magenta "#827397"
+        orange "#f5b79a"
+        cyan "#94c8e0"
+        white "#e9d5da"
+    }
+}
+
+copy_command "xclip -selection clipboard"
+scroll_buffer_size 50000
+show_startup_tips false
+show_release_notes false
+show_setup_screen false
+
+// unlock-first: every key goes to the app (Claude uses Ctrl+b/o/t/g/s itself) until Ctrl+g,
+// then a single letter: p pane, t tab, s scroll, o session, r resize. Alt shortcuts work without unlocking.
+keybinds preset="unlock-first" {
+    shared_among "normal" "locked" {
+        // Open a project picker and add a Claude tab for it
+        bind "Alt a" {
+            Run "agent" {
+                floating true
+                close_on_exit true
+            }
+        }
+    }
+}

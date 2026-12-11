@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Left pane of a project tab: yazi with its own sidebar config (see ../yazi)
+export AGENT_PROJECT="$PWD"
+export YAZI_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/zellij/yazi"
+exec yazi "$PWD"

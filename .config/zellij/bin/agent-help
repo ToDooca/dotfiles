@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# "help" tab: the cheat sheet, rendered with glow when installed
+sheet="${XDG_CONFIG_HOME:-$HOME/.config}/zellij/agents/help.md"
+if command -v glow >/dev/null; then
+    exec glow --pager "$sheet"
+fi
+exec less -R "$sheet"

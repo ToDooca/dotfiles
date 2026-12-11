@@ -1,0 +1,24 @@
+// Base session for the agentic workspace; project tabs are added on top by bin/agent
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
+        }
+        children
+        pane size=2 borderless=true {
+            plugin location="status-bar"
+        }
+    }
+    // Runs the project picker (or uses the project passed to `agent <dir>`), opens that tab, then closes
+    tab name="new" focus=true {
+        pane name="open project" command="agent" close_on_exit=true {
+            args "--start"
+        }
+    }
+    tab name="help" {
+        pane name="cheat sheet" command="agent-help"
+    }
+    tab name="mcp" {
+        pane name="mcp servers" command="agent-mcp"
+    }
+}
