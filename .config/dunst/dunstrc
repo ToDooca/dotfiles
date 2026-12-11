@@ -19,7 +19,7 @@
 
     #geometry = "1024x4-16+20"
 	origin = top-right
-	offset = (22, 70)
+	offset = (22, 68)
 	width = (250, 400)
 	height = (0, 1100)
 
