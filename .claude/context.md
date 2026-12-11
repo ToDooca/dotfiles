@@ -49,6 +49,17 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   Lutris/Proton and shows up as `wm_class=steam_app_default, title="Battle.net"` (match on both; Proton
   games share that class). Battle.net also goes to group 7.
 - The GroupBox uses `hide_unused=True`: only workspaces with windows, or currently shown on a monitor, appear.
+- Workspace labels are Nerd Font icons (1 browser, 2-4 numbered filled circles, 5 robot/agents, 6 `{}`/IDE,
+  7 gamepad, 8 film, 9 chat). The GroupBox uses the "FiraCode Nerd Font Propo" variant: regular Nerd Font icons
+  overflow their advance width, which pushed them off-center in the highlight box.
+  - A `mod+ctrl+r` restart restores the previous session's group labels, so a `startup` hook reapplies the
+    configured labels.
+- Pills: `RectDecoration(padding_y=4.5)` on the 36 px bar (27 px pills; the user likes it exactly like this).
+- Laptop bar has no volume widget (too crowded); the desktop keeps it. The volume keys control Spotify via
+  `playerctl`, not system volume.
+- CheckUpdates has `foreground=warn_pink`: re-layouts reset text to `foreground`, which left the count white
+  on the laptop after screen reconfigures.
+- Dunst notifications sit at `offset = (22, 62)`.
 - Group 7 (games) uses the Max layout, which is also in the `mod+Tab` cycle.
 - Keys changed this session: `mod+n` = close all notifications; `mod+ctrl+f` = reset window sizes
   (normalize); `mod+v` = clipboard history (`clipmenu` via rofi); `mod+shift+a` = agents workspace.

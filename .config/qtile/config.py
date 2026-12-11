@@ -262,17 +262,17 @@ if backlight:
 #                       |_|
 
 groups = [
-    Group('1', matches=[Match(wm_class='floorp')], layout="columns"),
-    Group('2', layout="columns"),
-    Group('3', layout="columns"),
-    Group('4', layout="columns"),
-    Group('5', layout="columns", matches=[Match(wm_class="agents")]),
-    Group('6', layout="stack", matches=[
+    Group('1', label='󰈹', matches=[Match(wm_class='floorp')], layout="columns"),
+    Group('2', label='󰲢', layout="columns"),
+    Group('3', label='󰲤', layout="columns"),
+    Group('4', label='󰲦', layout="columns"),
+    Group('5', label='󰚩', layout="columns", matches=[Match(wm_class="agents")]),
+    Group('6', label='󰅩', layout="stack", matches=[
         Match(wm_class="jetbrains-idea"),
         Match(wm_class="jetbrains-webstorm"),
         Match(wm_class="jetbrains-pycharm"),
     ]),
-    Group('7', layout="max", matches=[
+    Group('7', label='󰊴', layout="max", matches=[
         Match(wm_class="steam"),
         Match(wm_class="net.lutris.Lutris"),
         Match(wm_class="battle.net.exe"),
@@ -280,11 +280,11 @@ groups = [
         Match(wm_class="hearthstone.exe"),
         Match(wm_class="hearthstonedecktracker.exe"),
     ]),
-    Group('8', layout="columns", matches=[
+    Group('8', label='󰿎', layout="columns", matches=[
         Match(wm_class="netflix"),
         Match(wm_class="stremio"),
     ]),
-    Group('9', layout="columns", matches=[
+    Group('9', label='󰭹', layout="columns", matches=[
         Match(wm_class="Telegram"),
         Match(wm_class="discord"),
         Match(wm_class="whatsapp-for-linux"),
@@ -364,7 +364,7 @@ widget_defaults = dict(
 
 decoration_group = {
     "decorations": [
-        RectDecoration(colour=dark_purple, radius=9, filled=True, padding_y=4, group=True)
+        RectDecoration(colour=dark_purple, radius=9, filled=True, padding_y=4.5, group=True)
     ],
     "decoration_width": 0,
     "decoration_height": 0,
@@ -715,6 +715,8 @@ def check_package_updates():
         distro="Arch_checkupdates",
         display_format="{updates} ",
         no_update_string=_wrap_ok('󰸞'),
+        # Re-layouts (e.g. screen reconfigures on the laptop) reset the text to foreground, so make it the update colour
+        foreground=warn_pink,
         colour_have_updates=warn_pink,
         colour_no_updates=light_pink,
         mouse_callbacks={mouse_left: lazy.spawn(terminal + ' -e yay -Syu')},
@@ -758,6 +760,8 @@ def cpu_widget():
 def groupbox_widget():
     return qtile_extras_widget.GroupBox(
         **decoration_group,
+        # Propo gives icons their real width, so the highlight box is centered around them
+        font=font.replace("Nerd Font", "Nerd Font Propo"),
         fontsize=14,
         margin_y=3,
         margin_x=5,
@@ -788,19 +792,20 @@ def _make_shared_widgets():
     shared = {
         "datetime_widget": datetime_widget(),
         "notification_widget": notification_widget(),
-        "volume": volume_widget(),
         "keyboard_layout": keyboard_layout(),
         "ram_memory": ram_memory(),
         "cpu_widget": cpu_widget(),
         "thermal_sensor": thermal_sensor(),
     }
     if is_laptop:
+        # The laptop bar is crowded, so it skips the volume widget
         shared["laptop_battery"] = laptop_battery_widget()
         if backlight:
             shared["brightness"] = brightness_widget()
         if wifi_iface:
             shared["wifi"] = wifi_widget()
     else:
+        shared["volume"] = volume_widget()
         shared["headset_battery"] = headset_battery()
         shared["mouse_battery"] = mouse_battery()
     return shared
@@ -837,8 +842,7 @@ def screen_widgets(shared, primary=False):
         widget_icon('󰃰'),
         shared["datetime_widget"],
         widget.Spacer(),
-        shared["volume"],
-        spacer(3),
+        *([shared["volume"], spacer(3)] if "volume" in shared else []),
         shared["notification_widget"],
         spacer(3),
         widget_icon(''),
@@ -974,3 +978,14 @@ def _center_floats(client):
 def autostart():
     home = os.path.expanduser('~/.config/qtile/autostart.sh')
     subprocess.Popen([home])
+
+
+# A restart restores the old session's group labels; put the configured ones back
+@hook.subscribe.startup
+def _restore_group_labels():
+    for group in groups:
+        if group.name in qtile.groups_map:
+            qtile.groups_map[group.name].label = group.label
+    for screen in qtile.screens:
+        if screen.top:
+            screen.top.draw()
