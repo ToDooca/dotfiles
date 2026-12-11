@@ -1,0 +1,97 @@
+# Dotfiles context
+
+Handoff notes from the session that restructured this repo (Dec 2026). Read before changing anything.
+
+## Machine and stack
+
+- Arch / EndeavourOS, X11, Qtile 0.37 + qtile-extras, zsh + oh-my-zsh (`agnoster` theme), Alacritty, picom, dunst, rofi, nvim.
+- Repo lives at `~/.local/src/sh/dotfiles`. Configs are **symlinked** from `~/.config` into the repo
+  (`alacritty dunst nvim picom qtile rofi zellij`), so the live desktop reads the repo working tree directly.
+  - Checking out another branch instantly changes the running desktop. Test risky work in a git worktree
+    (`git worktree add ../dotfiles-experimental <branch>`) instead of switching branches in this repo.
+  - `~/.config/pulse` is a real directory (not linked); `.config/pulse/cookie` is untracked on purpose.
+- Desktop: AMD GPU, 3 monitors (`DisplayPort-0`, `DisplayPort-1`, `HDMI-A-0`), set up in `.xprofile`
+  (only when `DisplayPort-0` is connected). Laptop: same repo, same branch.
+
+## One branch for desktop and laptop
+
+- There is only `master`. The old `workstation` (laptop) branch was deleted from GitHub; its last commit was
+  `eeb854b`. Do not recreate per-machine branches.
+- `qtile/config.py` detects the hardware at load time:
+  - laptop = a `BAT*` entry in `/sys/class/power_supply`; backlight from `/sys/class/backlight`;
+    Wi-Fi interface = `/sys/class/net/*/wireless`.
+  - Laptop gets battery (one critical `notify-send` below 15% while discharging), brightness (scroll =
+    `brightnessctl`, plus XF86MonBrightness keys) and Wi-Fi (`nmcli`, click opens `nmtui`) widgets, and
+    RAM/CPU/temp on its main bar. Desktop gets headset and mouse battery widgets; RAM/CPU/temp are on the
+    side monitors only.
+- Screens come from `generate_screens(outputs)` (one bar per output). `reconfigure_screens = is_laptop`.
+  - Screens and the shared widget set are cached and **reused**. Qtile only tears down old screens whose
+    geometry changed, so rebuilding them stacks duplicate bars and crashes the second Systray
+    ("Only one Systray can be used").
+  - Widgets shared across bars are mirrored by Qtile.
+
+## Qtile details worth knowing
+
+- Theme dict in `config.py`, `THEME = os.getenv("QTILE_THEME", "midnight")`. `midnight` is the current look
+  (floating bar, 8 px gaps, top margin 5 px, FiraCode Nerd Font Bold everywhere). `purple` is the old look.
+  - midnight palette: base `#221e33` (bar `#221e33f0`), pills/surface `#3e3563`, secondary/border `#5a4e8c`,
+    primary `#b8a8ee`, muted `#a39bc4`, text `#ece6f5`, warn `#f7768e`, ok `#8fd6a6`.
+  - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij
+    (`du-purple` theme). Change them together.
+  - The user found the first darker version hard on the eyes: keep clear contrast between bar and pills,
+    and between the terminal background and ANSI black (agnoster draws the `user@host` pill in ANSI black).
+- Widgets that show a value next to an icon use bold bar text with `_bar_icon()` (icon font, `size="larger"`).
+  Icon-only widgets use `icon_font` at fontsize 17.
+- Volume widget (`wpctl`): scroll ±5% (capped at 100%), middle-click mute, click toggles the pavucontrol
+  scratchpad dropdown.
+- Float rules: `_centered_floats` lists `Match` objects with a size as a fraction of the screen; the
+  `client_managed` hook sizes and centers them. CoreCtrl is `corectrl`. Battle.net runs through
+  Lutris/Proton and shows up as `wm_class=steam_app_default, title="Battle.net"` (match on both; Proton
+  games share that class). Battle.net also goes to group 7.
+- Group 7 (games) uses the Max layout, which is also in the `mod+Tab` cycle.
+- Keys changed this session: `mod+n` = close all notifications; `mod+ctrl+f` = reset window sizes
+  (normalize); `mod+v` = clipboard history (`clipmenu` via rofi); `mod+shift+a` = agents workspace.
+- `autostart.sh` runs once per login (`startup_once`), not on `mod+ctrl+r` restarts. It starts picom,
+  nitrogen, the power manager and `clipmenud` (a bash script, so detect it with `pgrep -f bin/clipmenud`).
+- Removed on purpose, do not re-add: night light / redshift (it lagged and the user uninstalled it), the
+  old battery notifier scripts, the arc-dark rofi themes.
+- Not wanted for now (offered, declined): screen locker, power-menu button, starship/zoxide/lazy nvm.
+
+## Agentic workspace (group 5)
+
+- `mod+shift+a` focuses group 5 and opens or refocuses an Alacritty with `--class agents` running
+  `~/.config/zellij/bin/agent`, which attaches to the zellij session `agents` (creating it if needed).
+- Zellij 0.46 with the `unlock-first` preset (starts locked so Claude keeps its Ctrl keys; `Ctrl g` unlocks).
+  `Alt a` opens the project picker (fzf over `$PWD` and `fd -d 2 ~/.local/src`). Each project is a tab
+  named after the folder, with yazi on the left (`agent-files`) and `claude --name <project>` on the right
+  (`agent-claude`). Picking an open project jumps to its tab.
+- Fixed tabs: `help` (cheat sheet at `zellij/agents/help.md`, rendered with `glow` or `less`) and `mcp`
+  (`agent-mcp`: fzf menu to add/list/remove MCP servers via `claude mcp add`, with catalog
+  `zellij/agents/mcp-servers.tsv`).
+- In yazi, `@` sends `@relative/path` to the Claude pane (`agent-mention`). yazi uses a sidebar-only config
+  via `YAZI_CONFIG_HOME=zellij/yazi`.
+- zellij ignores `XDG_CONFIG_HOME`; it relies on the `~/.config/zellij` symlink (`ZELLIJ_CONFIG_DIR`
+  for tests). `new-tab --layout` needs a full path. A session with no attached client has no size, so
+  tabs are opened after a client attaches.
+
+## Conventions
+
+- Commenting style (also in `.cursor/rules/commenting-style.mdc`): no docstrings; sparse `#` comments only
+  where something is not obvious; match the existing style.
+- Validate Qtile changes with `qtile check -c .config/qtile/config.py`, then the user restarts with
+  `mod+ctrl+r`.
+- Safe visual testing: run Xvfb on `:99` and start Qtile with a throwaway `HOME`/`XDG_CACHE_HOME` so
+  `autostart.sh` does not spawn a second picom or clipmenud. Never `pkill` broad patterns like
+  `picom -b` (it can kill the live compositor on `:0`).
+- Live Qtile IPC socket on the desktop is for `DISPLAY=:0.0`.
+- Commit messages: short, plain sentences describing the change.
+
+## Open items
+
+- Laptop not yet verified on real hardware. On the laptop: `git fetch --prune`, `git checkout master`,
+  `git pull`, `git branch -D workstation`, `sudo pacman -S brightnessctl zellij yazi clipmenu`,
+  `ln -s ~/.local/src/sh/dotfiles/.config/zellij ~/.config/zellij`, restart Qtile. Expect battery,
+  brightness and Wi-Fi in bold FiraCode, RAM/CPU/temp on the bar, no headset/mouse widgets. If text is
+  not bold, check `fc-list | grep -i "FiraCode Nerd Font" | grep -i bold` (`ttf-firacode-nerd`).
+- Local branch `experimental` is fully merged into master and can be deleted.
+- `mod+shift+a` runs fine, but the user is still learning zellij (docs: https://zellij.dev/documentation/).

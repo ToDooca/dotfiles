@@ -31,3 +31,6 @@ __pycache__
 .config/pulse/cookie
 *.bak
 *.old
+
+# Claude Code per-user settings
+.claude/settings.local.json
