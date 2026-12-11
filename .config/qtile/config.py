@@ -575,6 +575,10 @@ def brightness_widget():
 _SINK = "@DEFAULT_AUDIO_SINK@"
 
 
+def _volume_icon(icon):
+    return '<span font_family="{}" size="larger">{}</span>'.format(icon_font, icon)
+
+
 def _get_volume():
     try:
         out = subprocess.run(["wpctl", "get-volume", _SINK], capture_output=True, text=True, timeout=2).stdout
@@ -582,9 +586,9 @@ def _get_volume():
     except (subprocess.TimeoutExpired, FileNotFoundError, IndexError, ValueError):
         return _wrap_warn('󰖁')
     if "[MUTED]" in out:
-        return _wrap_warn('󰝟') + _small(" {}%".format(pct))
+        return _wrap_warn(_volume_icon('󰝟')) + " {}%".format(pct)
     icon = '󰕿' if pct < 34 else '󰖀' if pct < 67 else '󰕾'
-    return icon + _small(" {}%".format(pct))
+    return _volume_icon(icon) + " {}%".format(pct)
 
 
 def _volume_action(*args):
@@ -602,8 +606,6 @@ def volume_widget():
         **decoration_group,
         name="volume",
         foreground=light_pink,
-        font=icon_font,
-        fontsize=17,
         markup=True,
         update_interval=5,
         func=_get_volume,
@@ -875,7 +877,7 @@ def generate_screens(outputs):
     shared = _make_shared_widgets()
     return [
         Screen(top=bar.Bar(screen_widgets(shared, primary=(i == 0)), 38, background=bar_background,
-                           margin=[gap, gap, 0, gap] if gap else 0))
+                           margin=[gap - 3, gap, 0, gap] if gap else 0))
         for i in range(max(len(outputs), 1))
     ]
 
