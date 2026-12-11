@@ -42,7 +42,7 @@ The Qtile config provides a top bar on every connected screen with a scratchpad 
 
 **Desktop and laptop from one branch:** the config checks the hardware at startup. If `/sys/class/power_supply/BAT*` exists it loads the laptop widgets (battery with a low-battery notification, backlight brightness, Wi-Fi) and brightness keys instead of the headset/mouse widgets. Bars are generated per connected monitor, and on the laptop they are rebuilt when monitors are plugged in or removed.
 
-**Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications), `brightnessctl` and NetworkManager/`nmcli` (laptop brightness and Wi-Fi).
+**Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications), `brightnessctl` (laptop brightness).
 
 **Theme switching:** Set `QTILE_THEME` environment variable or edit `THEME` in `config.py`. `midnight` (default) is a refined purple with a floating, translucent bar and FiraCode Nerd Font everywhere; the same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij. `purple` is the original look.
 

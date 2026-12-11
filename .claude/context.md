@@ -18,10 +18,9 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 - There is only `master`. The old `workstation` (laptop) branch was deleted from GitHub; its last commit was
   `eeb854b`. Do not recreate per-machine branches.
 - `qtile/config.py` detects the hardware at load time:
-  - laptop = a `BAT*` entry in `/sys/class/power_supply`; backlight from `/sys/class/backlight`;
-    Wi-Fi interface = `/sys/class/net/*/wireless`.
+  - laptop = a `BAT*` entry in `/sys/class/power_supply`; backlight from `/sys/class/backlight`.
   - Laptop gets battery (one critical `notify-send` below 15% while discharging), brightness (scroll =
-    `brightnessctl`, plus XF86MonBrightness keys) and Wi-Fi (`nmcli`, click opens `nmtui`) widgets, and
+    `brightnessctl`, plus XF86MonBrightness keys) widgets (Wi-Fi was dropped: nm-applet in the tray covers it), and
     RAM/CPU/temp on its main bar. Desktop gets headset and mouse battery widgets; RAM/CPU/temp are on the
     side monitors only.
 - Screens come from `generate_screens(outputs)` (one bar per output). `reconfigure_screens = is_laptop`.
@@ -55,8 +54,11 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   - A `mod+ctrl+r` restart restores the previous session's group labels, so a `startup` hook reapplies the
     configured labels.
 - Pills: `RectDecoration(padding_y=4.5)` on the 36 px bar (27 px pills; the user likes it exactly like this).
-- Laptop bar has no volume widget (too crowded); the desktop keeps it. The volume keys control Spotify via
-  `playerctl`, not system volume.
+- Volume sits left of the Spotify pill on both machines; the system tray is in a WidgetBox drawer (arrow
+  button, closed by default). The volume keys control Spotify via `playerctl`, not system volume.
+- Laptop-only space savers (1920x1080 screen): Spotify title 160 px instead of 230, clock
+  `%a %e %b – %H:%M`, CPU and temperature share one pill without the thermometer icon. The user doesn't want a
+  smaller bar font (already at the readability limit) or a drawer for CPU/temperature.
 - CheckUpdates has `foreground=warn_pink`: re-layouts reset text to `foreground`, which left the count white
   on the laptop after screen reconfigures.
 - Dunst notifications sit at `offset = (22, 62)`.

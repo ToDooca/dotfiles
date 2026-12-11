@@ -30,7 +30,6 @@ scroll_down = "Button5"
 
 _POWER_SUPPLY_DIR = "/sys/class/power_supply"
 _BACKLIGHT_DIR = "/sys/class/backlight"
-_NET_DIR = "/sys/class/net"
 
 
 def _first_entry(path, predicate=lambda entry: True):
@@ -43,7 +42,6 @@ def _first_entry(path, predicate=lambda entry: True):
 # Same config runs on the desktop and the laptop; hardware decides which widgets/keys load
 laptop_battery = _first_entry(_POWER_SUPPLY_DIR, lambda e: e.startswith("BAT"))
 backlight = _first_entry(_BACKLIGHT_DIR)
-wifi_iface = _first_entry(_NET_DIR, lambda e: os.path.isdir(os.path.join(_NET_DIR, e, "wireless")))
 is_laptop = laptop_battery is not None
 
 
@@ -614,40 +612,6 @@ def volume_widget():
     )
 
 
-_WIFI_ICONS = ['󰤯', '󰤟', '󰤢', '󰤥', '󰤨']
-
-
-def _get_wifi():
-    try:
-        result = subprocess.run(
-            ["nmcli", "-t", "-f", "IN-USE,SIGNAL,SSID", "device", "wifi", "list",
-             "ifname", wifi_iface, "--rescan", "no"],
-            capture_output=True, text=True, timeout=2,
-        )
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        return _wrap_warn('󰤫')
-    for line in result.stdout.splitlines():
-        in_use, signal, ssid = line.split(":", 2)
-        if in_use != "*":
-            continue
-        level = min(int(signal) // 20, 4) if signal.isdigit() else 0
-        ssid = ssid.replace("\\:", ":")
-        return _bar_icon(_WIFI_ICONS[level]) + " " + (ssid[:12] + "…" if len(ssid) > 13 else ssid)
-    return _wrap_warn('󰤮')
-
-
-def wifi_widget():
-    return qtile_extras_widget.GenPollText(
-        **decoration_group,
-        name="wifi",
-        foreground=light_pink,
-        markup=True,
-        update_interval=10,
-        func=_get_wifi,
-        mouse_callbacks={mouse_left: lazy.spawn(terminal + " -e nmtui")},
-    )
-
-
 def spotify_icon():
     return qtile_extras_widget.TextBox(
         **decoration_group,
@@ -666,7 +630,7 @@ def spotify_widget():
         foreground=light_pink,
         objname='org.mpris.MediaPlayer2.spotify',
         format='{xesam:title} - {xesam:artist}',
-        width=230,
+        width=160 if is_laptop else 230,
         scroll_interval=0.05,
         stopped_text='',
         paused_text='',
@@ -685,6 +649,17 @@ def widget_icon(icon: str):
         font=icon_font,
         text=icon,
         foreground=purple,
+    )
+
+
+def tray_drawer():
+    return qtile_extras_widget.WidgetBox(
+        **decoration_group,
+        font=icon_font,
+        foreground=purple,
+        text_closed="\uf053",
+        text_open="\uf054",
+        widgets=[qtile_extras_widget.Systray()],
     )
 
 
@@ -726,7 +701,7 @@ def check_package_updates():
 def datetime_widget():
     return qtile_extras_widget.Clock(
         **decoration_group,
-        format="%a %e %B – %T",
+        format="%a %e %b – %H:%M" if is_laptop else "%a %e %B – %T",
         foreground=light_pink,
     )
 
@@ -796,16 +771,13 @@ def _make_shared_widgets():
         "ram_memory": ram_memory(),
         "cpu_widget": cpu_widget(),
         "thermal_sensor": thermal_sensor(),
+        "volume": volume_widget(),
     }
     if is_laptop:
-        # The laptop bar is crowded, so it skips the volume widget
         shared["laptop_battery"] = laptop_battery_widget()
         if backlight:
             shared["brightness"] = brightness_widget()
-        if wifi_iface:
-            shared["wifi"] = wifi_widget()
     else:
-        shared["volume"] = volume_widget()
         shared["headset_battery"] = headset_battery()
         shared["mouse_battery"] = mouse_battery()
     return shared
@@ -822,8 +794,6 @@ def device_widgets(shared):
     widgets = [shared["laptop_battery"]]
     if "brightness" in shared:
         widgets += [widget_icon('󰃠'), shared["brightness"]]
-    if "wifi" in shared:
-        widgets += [spacer(3), shared["wifi"]]
     return widgets
 
 
@@ -834,6 +804,8 @@ def screen_widgets(shared, primary=False):
         spacer(3),
         *device_widgets(shared),
         spacer(3),
+        shared["volume"],
+        spacer(3),
         spotify_icon(),
         spotify_widget(),
         spotify_trailing_pad(),
@@ -842,7 +814,6 @@ def screen_widgets(shared, primary=False):
         widget_icon('󰃰'),
         shared["datetime_widget"],
         widget.Spacer(),
-        *([shared["volume"], spacer(3)] if "volume" in shared else []),
         shared["notification_widget"],
         spacer(3),
         widget_icon(''),
@@ -855,7 +826,8 @@ def screen_widgets(shared, primary=False):
         spacer(3),
         widget_icon(''),
         shared["cpu_widget"],
-        widget_icon(''),
+        # The laptop shows the temperature right after the CPU load, without its own icon
+        *([] if is_laptop else [widget_icon('')]),
         shared["thermal_sensor"],
     ]
     if primary:
@@ -867,7 +839,7 @@ def screen_widgets(shared, primary=False):
             widget_icon(''),
             check_package_updates(),
             spacer(3),
-            qtile_extras_widget.Systray(),
+            tray_drawer(),
             spacer(7),
         ])
         return widgets
