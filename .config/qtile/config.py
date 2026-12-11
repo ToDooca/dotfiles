@@ -773,6 +773,7 @@ def groupbox_widget():
         other_current_screen_border=purple,
         other_screen_border=purple,
         disable_drag=True,
+        hide_unused=True,
     )
 
 

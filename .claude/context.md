@@ -48,6 +48,7 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   `client_managed` hook sizes and centers them. CoreCtrl is `corectrl`. Battle.net runs through
   Lutris/Proton and shows up as `wm_class=steam_app_default, title="Battle.net"` (match on both; Proton
   games share that class). Battle.net also goes to group 7.
+- The GroupBox uses `hide_unused=True`: only workspaces with windows, or currently shown on a monitor, appear.
 - Group 7 (games) uses the Max layout, which is also in the `mod+Tab` cycle.
 - Keys changed this session: `mod+n` = close all notifications; `mod+ctrl+f` = reset window sizes
   (normalize); `mod+v` = clipboard history (`clipmenu` via rofi); `mod+shift+a` = agents workspace.
