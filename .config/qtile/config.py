@@ -85,7 +85,7 @@ def _agents_workspace(qtile):
 #  \____\___/|_|\___/|_|  |___/
 #
 
-THEME = os.getenv("QTILE_THEME", "purple")
+THEME = os.getenv("QTILE_THEME", "midnight")
 
 themes = {
     "purple": {
@@ -96,6 +96,22 @@ themes = {
         "accent": "#e9d5da",
         "ok": "#1ab96d",
         "transparent": "#00000000",
+        "bar": "#00000000",
+        "font": "Fira Code Bold",
+        "gap": 0,
+    },
+    # Refined purple; same palette in alacritty, rofi, dunst and zellij
+    "midnight": {
+        "primary": "#a594d6",
+        "secondary": "#3b3458",
+        "background": "#2b2544",
+        "warn": "#f7768e",
+        "accent": "#ece6f5",
+        "ok": "#8fd6a6",
+        "transparent": "#00000000",
+        "bar": "#1a1726e0",
+        "font": "FiraCode Nerd Font Bold",
+        "gap": 8,
     },
 }
 
@@ -109,6 +125,10 @@ warn_pink = theme["warn"]
 light_pink = theme["accent"]
 ok = theme.get("ok")
 picom_transparent = theme["transparent"]
+bar_background = theme["bar"]
+font = theme["font"]
+icon_font = font.replace(" Bold", "")
+gap = theme["gap"]
 
 #  _  __          _     _           _
 # | |/ /___ _   _| |__ (_)_ __   __| |___
@@ -138,6 +158,8 @@ keys = [
     Key([mod, shift], "p",          lazy.spawn('killall picom'),              desc="turn off picom"),
     Key([mod, shift], "c",          lazy.group['6'].toscreen(),               desc="go to coding group"),
     Key([mod, shift], "a",          _agents_workspace,                        desc="Agentic workspace (zellij + claude)"),
+    Key([mod], "v",                 lazy.spawn("env CM_LAUNCHER=rofi clipmenu"), desc="Clipboard history"),
+    Key([mod, control], "n",        lazy.spawn("pkill -USR1 -x redshift"),     desc="Toggle night light"),
     Key([mod], "p",                 lazy.spawn('picom')),
     Key([mod, alt], "l",            lazy.spawn('lutris')),
     Key([mod, alt], "d",            lazy.spawn('discord')),
@@ -311,12 +333,12 @@ default_layout_settings = dict(
 layouts = [
     layout.Columns(
         **default_layout_settings,
-        margin=6,
+        margin=gap or 6,
         border_on_single=True,
     ),
     layout.Stack(
         **default_layout_settings,
-        margin=6,
+        margin=gap or 6,
         num_stacks=1,
     ),
     layout.MonadWide(
@@ -336,7 +358,7 @@ layouts = [
 #                     |___/
 
 widget_defaults = dict(
-    font="Fira Code Bold",
+    font=font,
     fontsize=14,
     padding=10,
 )
@@ -429,7 +451,7 @@ def _battery_widget(name, func, update_interval=30):
         **decoration_group,
         name=name,
         foreground=light_pink,
-        font='Fira Code',
+        font=icon_font,
         fontsize=17,
         markup=True,
         update_interval=update_interval,
@@ -551,6 +573,50 @@ def brightness_widget():
     )
 
 
+_SINK = "@DEFAULT_AUDIO_SINK@"
+
+
+def _get_volume():
+    try:
+        out = subprocess.run(["wpctl", "get-volume", _SINK], capture_output=True, text=True, timeout=2).stdout
+        pct = round(float(out.split()[1]) * 100)
+    except (subprocess.TimeoutExpired, FileNotFoundError, IndexError, ValueError):
+        return _wrap_warn('󰖁')
+    if "[MUTED]" in out:
+        return _wrap_warn('󰝟') + _small(" {}%".format(pct))
+    icon = '󰕿' if pct < 34 else '󰖀' if pct < 67 else '󰕾'
+    return icon + _small(" {}%".format(pct))
+
+
+def _volume_action(*args):
+    @lazy.function
+    def _act(qtile):
+        subprocess.run(["wpctl", *args], check=False, timeout=2)
+        volume = qtile.widgets_map.get("volume")
+        if volume is not None:
+            volume.force_update()
+    return _act
+
+
+def volume_widget():
+    return qtile_extras_widget.GenPollText(
+        **decoration_group,
+        name="volume",
+        foreground=light_pink,
+        font=icon_font,
+        fontsize=17,
+        markup=True,
+        update_interval=5,
+        func=_get_volume,
+        mouse_callbacks={
+            mouse_left: lazy.group['scratchpad'].dropdown_toggle('pavucontrol'),
+            mouse_middle: _volume_action("set-mute", _SINK, "toggle"),
+            scroll_up: _volume_action("set-volume", "-l", "1.0", _SINK, "5%+"),
+            scroll_down: _volume_action("set-volume", _SINK, "5%-"),
+        },
+    )
+
+
 _WIFI_ICONS = ['󰤯', '󰤟', '󰤢', '󰤥', '󰤨']
 
 
@@ -578,7 +644,7 @@ def wifi_widget():
         **decoration_group,
         name="wifi",
         foreground=light_pink,
-        font='Fira Code',
+        font=icon_font,
         fontsize=17,
         markup=True,
         update_interval=10,
@@ -590,7 +656,7 @@ def wifi_widget():
 def spotify_icon():
     return qtile_extras_widget.TextBox(
         **decoration_group,
-        font='Fira Code',
+        font=icon_font,
         padding=14,
         text=_wrap_ok(''),
         foreground=purple,
@@ -621,7 +687,7 @@ def spotify_trailing_pad():
 def widget_icon(icon: str):
     return qtile_extras_widget.TextBox(
         **decoration_group,
-        font='Fira Code',
+        font=icon_font,
         text=icon,
         foreground=purple,
     )
@@ -726,6 +792,7 @@ def _make_shared_widgets():
     shared = {
         "datetime_widget": datetime_widget(),
         "notification_widget": notification_widget(),
+        "volume": volume_widget(),
         "keyboard_layout": keyboard_layout(),
         "ram_memory": ram_memory(),
         "cpu_widget": cpu_widget(),
@@ -774,6 +841,8 @@ def screen_widgets(shared, primary=False):
         widget_icon('󰃰'),
         shared["datetime_widget"],
         widget.Spacer(),
+        shared["volume"],
+        spacer(3),
         shared["notification_widget"],
         spacer(3),
         widget_icon(''),
@@ -806,7 +875,8 @@ def screen_widgets(shared, primary=False):
 def generate_screens(outputs):
     shared = _make_shared_widgets()
     return [
-        Screen(top=bar.Bar(screen_widgets(shared, primary=(i == 0)), 38, background=picom_transparent))
+        Screen(top=bar.Bar(screen_widgets(shared, primary=(i == 0)), 38, background=bar_background,
+                           margin=[gap, gap, 0, gap] if gap else 0))
         for i in range(max(len(outputs), 1))
     ]
 

@@ -44,7 +44,9 @@ The Qtile config provides a top bar on every connected screen with a scratchpad 
 
 **Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications), `brightnessctl` and NetworkManager/`nmcli` (laptop brightness and Wi-Fi).
 
-**Theme switching:** Set `QTILE_THEME` environment variable (e.g. `purple`) or edit `THEME` in `config.py` to switch themes.
+**Theme switching:** Set `QTILE_THEME` environment variable or edit `THEME` in `config.py`. `midnight` (default) is a refined purple with a floating, translucent bar and FiraCode Nerd Font everywhere; the same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij. `purple` is the original look.
+
+**Extras:** volume widget (scroll to change, middle-click mute, click for pavucontrol), clipboard history on `mod+v` (`clipmenu` through rofi), night light via `redshift` (`mod+ctrl+n` toggles; location in `.config/redshift/redshift.conf`). Needs `pacman -S clipmenu redshift` and `ln -s ~/.local/src/sh/dotfiles/.config/redshift ~/.config/redshift`.
 
 Nerdfont is used for icons in all of my config files, as well as the FiraCode font.
 

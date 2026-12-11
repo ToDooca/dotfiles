@@ -16,7 +16,7 @@ $shutdown" | rofi -dmenu\
                   -i\
                   -p "Power"\
                   -config "~/.config/rofi/powermenu.rasi"\
-                  -font "Cascadia Code 12"\
+                  -font "FiraCode Nerd Font 12"\
                   -width "15"\
                   -lines 5\
                   -line-margin 3\

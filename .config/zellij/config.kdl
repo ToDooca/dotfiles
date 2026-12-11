@@ -5,17 +5,17 @@ theme "du-purple"
 
 themes {
     du-purple {
-        fg "#e9d5da"
-        bg "#4d4c7d"
-        black "#212034"
-        red "#ff5677"
-        green "#1ab96d"
-        yellow "#f2a783"
-        blue "#7e9ba9"
-        magenta "#827397"
-        orange "#f5b79a"
-        cyan "#94c8e0"
-        white "#e9d5da"
+        fg "#ece6f5"
+        bg "#3b3458"
+        black "#1a1726"
+        red "#f7768e"
+        green "#8fd6a6"
+        yellow "#f2c18a"
+        blue "#7aa2f7"
+        magenta "#a594d6"
+        orange "#f8d49e"
+        cyan "#89d4e8"
+        white "#ece6f5"
     }
 }
 

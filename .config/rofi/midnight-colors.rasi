@@ -1,0 +1,36 @@
+/* Refined purple palette, shared with qtile ("midnight"), alacritty, dunst and zellij */
+* {
+    bg:        #1a1726e6;
+    surface:   #2b2544;
+    border:    #3b3458;
+    muted:     #8a80aa;
+    primary:   #a594d6;
+    text:      #ece6f5;
+    warn:      #f7768e;
+    ok:        #8fd6a6;
+
+    /* names used by the older themes (powermenu.rasi) */
+    background:                  @bg;
+    foreground:                  @text;
+    normal-background:           transparent;
+    normal-foreground:           @text;
+    alternate-normal-background: transparent;
+    alternate-normal-foreground: @text;
+    selected-normal-background:  @surface;
+    selected-normal-foreground:  @primary;
+    active-background:           transparent;
+    active-foreground:           @ok;
+    alternate-active-background: transparent;
+    alternate-active-foreground: @ok;
+    selected-active-background:  @surface;
+    selected-active-foreground:  @ok;
+    urgent-background:           transparent;
+    urgent-foreground:           @warn;
+    alternate-urgent-background: transparent;
+    alternate-urgent-foreground: @warn;
+    selected-urgent-background:  @surface;
+    selected-urgent-foreground:  @warn;
+    separatorcolor:              @border;
+    border-color:                @border;
+    background-color:            transparent;
+}

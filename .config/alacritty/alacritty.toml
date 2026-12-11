@@ -2,28 +2,36 @@
 draw_bold_text_with_bright_colors = true
 
 [colors.bright]
-black = "#95b0c9"
-blue = "#93b5c6"
-cyan = "#9ad1eb"
-green = "#3bacb6"
-magenta = "#8863d0"
-red = "#ff6c88"
-white = "#d7d7d5"
-yellow = "#f5b79a"
+black = "#5b5380"
+blue = "#9fb4f0"
+cyan = "#a3e0ef"
+green = "#a6e3b8"
+magenta = "#c4b5f0"
+red = "#ff8fa6"
+white = "#f5f0fa"
+yellow = "#f8d49e"
 
 [colors.normal]
-black = "#3c356c"
-blue = "#7e9ba9"
-cyan = "#94c8e0"
-green = "#2f8f9d"
-magenta = "#794dce"
-red = "#ff5677"
-white = "#d7d7d5"
-yellow = "#f2a783"
+black = "#2b2544"
+blue = "#7aa2f7"
+cyan = "#89d4e8"
+green = "#8fd6a6"
+magenta = "#a594d6"
+red = "#f7768e"
+white = "#ece6f5"
+yellow = "#f2c18a"
 
 [colors.primary]
-background = "#212034"
-foreground = "#e9d6da"
+background = "#1a1726"
+foreground = "#ece6f5"
+
+[colors.selection]
+background = "#3b3458"
+text = "CellForeground"
+
+[colors.cursor]
+cursor = "#a594d6"
+text = "#1a1726"
 
 [env]
 TERM = "xterm-256color"
@@ -31,21 +39,21 @@ TERM = "xterm-256color"
 [font]
 size = 12.0
 
+[font.normal]
+family = "FiraCode Nerd Font"
+style = "Regular"
+
 [font.bold]
-family = "Source Code Pro"
+family = "FiraCode Nerd Font"
 style = "Bold"
 
-[font.bold_italic]
-family = "Source Code Pro"
-style = "Bold Italic"
-
 [font.italic]
-family = "Source Code Pro"
-style = "Italic"
-
-[font.normal]
-family = "Fira Code"
+family = "FiraCode Nerd Font"
 style = "Regular"
+
+[font.bold_italic]
+family = "FiraCode Nerd Font"
+style = "Bold"
 
 [font.offset]
 x = 0
@@ -147,8 +155,8 @@ general = "Alacritty"
 instance = "Alacritty"
 
 [window.padding]
-x = 6
-y = 6
+x = 10
+y = 8
 
 [[keyboard.bindings]]
 key = "Return"

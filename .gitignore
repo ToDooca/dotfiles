@@ -27,3 +27,7 @@ __pycache__
 .config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 
 .config/task/*.data
+
+.config/pulse/cookie
+*.bak
+*.old
