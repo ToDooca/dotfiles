@@ -86,12 +86,10 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 - Live Qtile IPC socket on the desktop is for `DISPLAY=:0.0`.
 - Commit messages: short, plain sentences describing the change.
 
-## Open items
+## Status
 
-- Laptop not yet verified on real hardware. On the laptop: `git fetch --prune`, `git checkout master`,
-  `git pull`, `git branch -D workstation`, `sudo pacman -S brightnessctl zellij yazi clipmenu`,
-  `ln -s ~/.local/src/sh/dotfiles/.config/zellij ~/.config/zellij`, restart Qtile. Expect battery,
-  brightness and Wi-Fi in bold FiraCode, RAM/CPU/temp on the bar, no headset/mouse widgets. If text is
-  not bold, check `fc-list | grep -i "FiraCode Nerd Font" | grep -i bold` (`ttf-firacode-nerd`).
+- Everything above is verified live on both the desktop and the laptop (laptop switched to `master`, Dec 11 2026).
+- Laptop setup, if it is ever reinstalled: `sudo pacman -S brightnessctl zellij yazi clipmenu ttf-firacode-nerd`,
+  `ln -s ~/.local/src/sh/dotfiles/.config/zellij ~/.config/zellij`, restart Qtile.
 - Local branch `experimental` is fully merged into master and can be deleted.
-- `mod+shift+a` runs fine, but the user is still learning zellij (docs: https://zellij.dev/documentation/).
+- The user is still learning zellij (docs: https://zellij.dev/documentation/).
