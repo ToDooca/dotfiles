@@ -445,13 +445,12 @@ def _get_headset_battery():
         return _wrap_warn('')
 
 
-def _battery_widget(name, func, update_interval=30):
+def _battery_widget(name, func, update_interval=30, **style):
     return qtile_extras_widget.GenPollText(
         **decoration_group,
+        **(style or dict(font=icon_font, fontsize=17)),
         name=name,
         foreground=light_pink,
-        font=icon_font,
-        fontsize=17,
         markup=True,
         update_interval=update_interval,
         func=func,
@@ -519,8 +518,9 @@ def mouse_battery():
     return _battery_widget("mouse_battery", get_logitech_mouse_battery, update_interval=5)
 
 
-def _small(text):
-    return '<span size="small">{}</span>'.format(text)
+# Bold bar text with a slightly larger icon, for widgets that show a value next to an icon
+def _bar_icon(icon):
+    return '<span font_family="{}" size="larger">{}</span>'.format(icon_font, icon)
 
 
 _LOW_BATTERY = 15
@@ -539,12 +539,12 @@ def _get_laptop_battery():
             _low_battery_notified = True
     else:
         _low_battery_notified = False
-    icon = _battery_icon(pct, status)
-    return icon if pct is None else icon + _small(" {}%".format(pct))
+    icon = _bar_icon(_battery_icon(pct, status))
+    return icon if pct is None else icon + " {}%".format(pct)
 
 
 def laptop_battery_widget():
-    return _battery_widget("laptop_battery", _get_laptop_battery)
+    return _battery_widget("laptop_battery", _get_laptop_battery, font=font, fontsize=14)
 
 
 def _get_brightness():
@@ -575,10 +575,6 @@ def brightness_widget():
 _SINK = "@DEFAULT_AUDIO_SINK@"
 
 
-def _volume_icon(icon):
-    return '<span font_family="{}" size="larger">{}</span>'.format(icon_font, icon)
-
-
 def _get_volume():
     try:
         out = subprocess.run(["wpctl", "get-volume", _SINK], capture_output=True, text=True, timeout=2).stdout
@@ -586,9 +582,9 @@ def _get_volume():
     except (subprocess.TimeoutExpired, FileNotFoundError, IndexError, ValueError):
         return _wrap_warn('󰖁')
     if "[MUTED]" in out:
-        return _wrap_warn(_volume_icon('󰝟')) + " {}%".format(pct)
+        return _wrap_warn(_bar_icon('󰝟')) + " {}%".format(pct)
     icon = '󰕿' if pct < 34 else '󰖀' if pct < 67 else '󰕾'
-    return _volume_icon(icon) + " {}%".format(pct)
+    return _bar_icon(icon) + " {}%".format(pct)
 
 
 def _volume_action(*args):
@@ -636,7 +632,7 @@ def _get_wifi():
             continue
         level = min(int(signal) // 20, 4) if signal.isdigit() else 0
         ssid = ssid.replace("\\:", ":")
-        return _WIFI_ICONS[level] + _small(" " + (ssid[:12] + "…" if len(ssid) > 13 else ssid))
+        return _bar_icon(_WIFI_ICONS[level]) + " " + (ssid[:12] + "…" if len(ssid) > 13 else ssid)
     return _wrap_warn('󰤮')
 
 
@@ -645,8 +641,6 @@ def wifi_widget():
         **decoration_group,
         name="wifi",
         foreground=light_pink,
-        font=icon_font,
-        fontsize=17,
         markup=True,
         update_interval=10,
         func=_get_wifi,
@@ -849,7 +843,20 @@ def screen_widgets(shared, primary=False):
         widget_icon(''),
         shared["keyboard_layout"],
     ]
+    system_stats = [
+        spacer(3),
+        widget_icon(' '),
+        shared["ram_memory"],
+        spacer(3),
+        widget_icon(''),
+        shared["cpu_widget"],
+        widget_icon(''),
+        shared["thermal_sensor"],
+    ]
     if primary:
+        # The desktop shows system stats on the side monitors; the laptop usually has only this bar
+        if is_laptop:
+            widgets.extend(system_stats)
         widgets.extend([
             spacer(3),
             widget_icon(''),
@@ -859,27 +866,27 @@ def screen_widgets(shared, primary=False):
             spacer(7),
         ])
         return widgets
-    return widgets + [
-        spacer(3),
-        widget_icon(' '),
-        shared["ram_memory"],
-        spacer(3),
-        widget_icon(''),
-        shared["cpu_widget"],
-        widget_icon(''),
-        shared["thermal_sensor"],
-        spacer(7),
-    ]
+    return widgets + system_stats + [spacer(7)]
 
 
-# One bar per connected monitor; Qtile calls this again whenever monitors are added or removed
+_screens = []
+_shared_widgets = {}
+
+
+# One bar per connected monitor; Qtile calls this again whenever monitors are added or removed.
+# Existing screens are reused: Qtile only tears down old screens whose geometry changed, so
+# rebuilding them would stack duplicate bars (and crash the second Systray)
 def generate_screens(outputs):
-    shared = _make_shared_widgets()
-    return [
-        Screen(top=bar.Bar(screen_widgets(shared, primary=(i == 0)), 38, background=bar_background,
-                           margin=[gap - 3, gap, 0, gap] if gap else 0))
-        for i in range(max(len(outputs), 1))
-    ]
+    if not _shared_widgets:
+        _shared_widgets.update(_make_shared_widgets())
+    count = max(len(outputs), 1)
+    while len(_screens) < count:
+        primary = not _screens
+        _screens.append(Screen(top=bar.Bar(screen_widgets(_shared_widgets, primary=primary), 38,
+                                           background=bar_background,
+                                           margin=[gap - 3, gap, 0, gap] if gap else 0)))
+    del _screens[count:]
+    return list(_screens)
 
 #  __  __
 # |  \/  | ___  _   _ ___  ___
