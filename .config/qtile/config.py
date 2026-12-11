@@ -159,7 +159,6 @@ keys = [
     Key([mod, shift], "c",          lazy.group['6'].toscreen(),               desc="go to coding group"),
     Key([mod, shift], "a",          _agents_workspace,                        desc="Agentic workspace (zellij + claude)"),
     Key([mod], "v",                 lazy.spawn("env CM_LAUNCHER=rofi clipmenu"), desc="Clipboard history"),
-    Key([mod, control], "n",        lazy.spawn("pkill -USR1 -x redshift"),     desc="Toggle night light"),
     Key([mod], "p",                 lazy.spawn('picom')),
     Key([mod, alt], "l",            lazy.spawn('lutris')),
     Key([mod, alt], "d",            lazy.spawn('discord')),
