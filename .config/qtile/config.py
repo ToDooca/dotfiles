@@ -728,10 +728,11 @@ def check_package_updates():
     )
 
 
-def datetime_widget():
+def clock_widget(fmt, update_interval=1):
     return qtile_extras_widget.Clock(
         **decoration_group,
-        format="%a %e %B – %T",
+        format=fmt,
+        update_interval=update_interval,
         foreground=light_pink,
     )
 
@@ -795,7 +796,8 @@ def groupbox_widget():
 
 def _make_shared_widgets():
     shared = {
-        "datetime_widget": datetime_widget(),
+        "date_widget": clock_widget("%a %e %B", update_interval=60),
+        "time_widget": clock_widget("%T"),
         "notification_widget": notification_widget(),
         "keyboard_layout": keyboard_layout(),
         "ram_memory": ram_memory(),
@@ -839,7 +841,9 @@ def screen_widgets(shared, primary=False):
         *spotify_widgets(),
         spacer(),
         widget_icon('󰃰'),
-        shared["datetime_widget"],
+        shared["date_widget"],
+        divider(),
+        shared["time_widget"],
         spacer(),
         shared["notification_widget"],
         divider(),
