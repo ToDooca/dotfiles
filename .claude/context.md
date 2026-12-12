@@ -6,7 +6,7 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 
 - Arch / EndeavourOS, X11, Qtile 0.37 + qtile-extras, zsh + oh-my-zsh (`agnoster` theme), Alacritty, picom, dunst, rofi, nvim.
 - Repo lives at `~/.local/src/sh/dotfiles`. Configs are **symlinked** from `~/.config` into the repo
-  (`alacritty dunst nvim picom qtile rofi zellij`), so the live desktop reads the repo working tree directly.
+  (`alacritty dunst herdr nvim picom qtile rofi zellij`), so the live desktop reads the repo working tree directly.
   - Checking out another branch instantly changes the running desktop. Test risky work in a git worktree
     (`git worktree add ../dotfiles-experimental <branch>`) instead of switching branches in this repo.
   - `~/.config/pulse` is a real directory (not linked); `.config/pulse/cookie` is untracked on purpose.
@@ -41,7 +41,7 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
     - `bar_border` `#6a5e9c`: bar outline and inactive window borders (kept identical on purpose).
     - `subtext` `#bdb3dd`: all bar values; only the clock and the Spotify title stay bright `#ece6f5`.
     - The current-workspace block is lavender `#b8a8ee` (primary).
-  - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij
+  - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and herdr
     (`du-purple` theme). Change them together.
   - The user found the first darker version hard on the eyes: keep clear contrast between bar and pills,
     and between the terminal background and ANSI black (agnoster draws the `user@host` pill in ANSI black).
@@ -94,20 +94,27 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 
 ## Agentic workspace (group 5)
 
+- Switched from zellij to herdr 0.9.5 on Dec 12 2026 (AUR package `herdr-bin`, prebuilt; update with `yay`,
+  never `herdr update`). `.config/zellij/` is still in the repo, unused, until the user decides to drop it.
 - `mod+shift+a` focuses group 5 and opens or refocuses an Alacritty with `--class agents` running
-  `~/.config/zellij/bin/agent`, which attaches to the zellij session `agents` (creating it if needed).
-- Zellij 0.46 with the `unlock-first` preset (starts locked so Claude keeps its Ctrl keys; `Ctrl g` unlocks).
-  `Alt a` opens the project picker (fzf over `$PWD` and `fd -d 2 ~/.local/src`). Each project is a tab
-  named after the folder, with yazi on the left (`agent-files`) and `claude --name <project>` on the right
-  (`agent-claude`). Picking an open project jumps to its tab.
-- Fixed tabs: `help` (cheat sheet at `zellij/agents/help.md`, rendered with `glow` or `less`) and `mcp`
-  (`agent-mcp`: fzf menu to add/list/remove MCP servers via `claude mcp add`, with catalog
-  `zellij/agents/mcp-servers.tsv`).
-- In yazi, `@` sends `@relative/path` to the Claude pane (`agent-mention`). yazi uses a sidebar-only config
-  via `YAZI_CONFIG_HOME=zellij/yazi`.
-- zellij ignores `XDG_CONFIG_HOME`; it relies on the `~/.config/zellij` symlink (`ZELLIJ_CONFIG_DIR`
-  for tests). `new-tab --layout` needs a full path. A session with no attached client has no size, so
-  tabs are opened after a client attaches.
+  `~/.config/herdr/bin/agent`, which attaches to herdr's default session (picom gives class `agents` the same
+  80% opacity as Alacritty).
+- Prefix is `Ctrl g` (herdr's default `Ctrl b` is Claude's "background"). Alt keys match the old zellij
+  setup: `Alt hjkl/arrows` focus, `Alt n` split right, `Alt f` zoom, `Alt i/o` move tab. Herdr lists
+  keys with `Ctrl g ?`.
+- `Alt a` is a popup running `agent`: fzf picker over `$PWD` and `fd -d 2 ~/.local/src`. Each project is a
+  Space labelled after the folder with a shell in that cwd (no auto-Claude). Start fresh with `claude`,
+  resume with `claude -c` / `claude -r`, optionally `claude --name <project>`. Picking an open project
+  focuses its Space. The root pane is renamed to the project.
+- `Ctrl g c` is herdr's plain new tab (in the current Space). `Ctrl g i` cheat sheet popup
+  (`herdr/agents/help.md`), `Ctrl g m` MCP menu popup (`agent-mcp`, catalog `herdr/agents/mcp-servers.tsv`).
+- Yazi was removed from the agentic workspace (Dec 12 2026); Claude's `@path` covers file references.
+- Herdr CLI returns JSON (`jq`); panes get `HERDR_PANE_ID`/`HERDR_WORKSPACE_ID`, custom commands get
+  `HERDR_ACTIVE_*` and `HERDR_SOCKET_PATH`. Test with a named session (`HERDR_SESSION=x`, start it with
+  `setsid -f herdr server`, then `herdr server stop` and `herdr session delete x`). Runtime files in
+  `~/.config/herdr` are gitignored.
+- Not done yet: `herdr integration install claude` (resumes Claude sessions after a reboot; it edits
+  Claude's settings, so it needs the user's go-ahead).
 
 ## Conventions
 
@@ -124,7 +131,8 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 ## Status
 
 - Everything above is verified live on both the desktop and the laptop (laptop switched to `master`, Dec 11 2026).
-- Laptop setup, if it is ever reinstalled: `sudo pacman -S brightnessctl zellij yazi clipmenu ttf-firacode-nerd`,
-  `ln -s ~/.local/src/sh/dotfiles/.config/zellij ~/.config/zellij`, restart Qtile.
+- Laptop setup: `sudo pacman -S brightnessctl jq clipmenu ttf-firacode-nerd`, `yay -S herdr-bin`,
+  `ln -s ~/.local/src/sh/dotfiles/.config/herdr ~/.config/herdr`,
+  restart Qtile.
 - Local branch `experimental` is fully merged into master and can be deleted.
-- The user is still learning zellij (docs: https://zellij.dev/documentation/).
+- The user is new to herdr (docs: https://herdr.dev/tui/docs/).

@@ -1,0 +1,65 @@
+# Herdr: the agentic workspace on Qtile group 5 (mod+shift+a)
+# Reload a running server after edits: Ctrl+g Shift+r, or `herdr server reload-config`
+# Every option: `herdr --default-config`; docs: https://herdr.dev/tui/docs/configuration/
+
+onboarding = false
+
+[theme]
+# Follows Alacritty's midnight palette
+name = "terminal"
+
+[update]
+# Installed from the AUR (herdr-bin), so updates come through yay, not `herdr update`
+version_check = false
+
+[keys]
+# Ctrl+b (the default) is Claude Code's "run in background"
+prefix = "ctrl+g"
+
+# Direct Alt shortcuts, same as the old zellij setup
+focus_pane_left = ["prefix+h", "alt+h", "alt+left"]
+focus_pane_down = ["prefix+j", "alt+j", "alt+down"]
+focus_pane_up = ["prefix+k", "alt+k", "alt+up"]
+focus_pane_right = ["prefix+l", "alt+l", "alt+right"]
+split_vertical = ["prefix+v", "alt+n"]
+zoom = ["prefix+z", "alt+f"]
+move_tab_previous = "alt+i"
+move_tab_next = "alt+o"
+
+[[keys.command]]
+key = "alt+a"
+type = "popup"
+command = "~/.config/herdr/bin/agent"
+description = "open a project Space (shell; start Claude yourself)"
+width = "80%"
+height = "80%"
+
+[[keys.command]]
+key = "prefix+i"
+type = "popup"
+command = "~/.config/herdr/bin/agent-help"
+description = "agent cheat sheet"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "prefix+m"
+type = "popup"
+command = "~/.config/herdr/bin/agent-mcp"
+description = "MCP servers for Claude"
+width = "90%"
+height = "90%"
+
+[ui]
+accent = "#b8a8ee"
+prompt_new_tab_name = false
+# Pane borders show the project name we set with pane rename / claude --name
+show_agent_labels_on_pane_borders = true
+
+# Spaces: project name on the first line. Agents: project alias instead of the bare word "claude"
+[ui.sidebar.spaces]
+rows = [["state_icon", "workspace"], ["branch", "git_status"]]
+
+[ui.sidebar.agents]
+# "pane" is the project name we set; "agent" alone would just say "claude" for every one
+rows = [["state_icon", "pane"], ["workspace", "agent"]]

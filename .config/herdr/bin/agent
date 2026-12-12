@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Agentic workspace launcher (herdr).
+#   agent            outside herdr: attach to herdr (mod+shift+a runs this)
+#                    inside herdr:  pick a project and open/focus its Space (bound to Alt+a)
+#   agent <dir>      same, but skip the picker
+# Opens a shell in the project; start Claude yourself (claude, claude -c, claude -r, ...)
+set -euo pipefail
+
+CODE="${CODE:-$HOME/.local/src}"
+
+pick_project() {
+    local out query choice
+    # --print-query lets you type a path that isn't in the list
+    out=$({
+        printf '%s\n' "$PWD"
+        fd --type d --max-depth 2 --min-depth 1 . "$CODE" 2>/dev/null | sed 's:/$::'
+    } | awk '!seen[$0]++' | fzf --print-query --reverse --height=100% \
+            --prompt='project> ' --header='Enter: open Space  ·  Esc: cancel' \
+            --preview='ls -A --color=always {}' --preview-window=right,40%) || true
+    query=$(sed -n 1p <<<"$out")
+    choice=$(sed -n 2p <<<"$out")
+    [[ -z "$choice" && -n "$query" ]] && choice="${query/#\~/$HOME}"
+    if [[ -n "$choice" && -d "$choice" ]]; then
+        realpath "$choice"
+    fi
+}
+
+# Drop the empty home workspace herdr creates on first start, once a real project exists
+close_empty_home() {
+    local id
+    id=$(herdr workspace list | jq -r '
+        .result.workspaces
+        | select(length > 1)
+        | .[]
+        | select(.label == "home" or .label == ($ENV.USER // "du") or .label == "1")
+        | select(.pane_count <= 1)
+        | select(.agent_status == "unknown" or .agent_status == null)
+        | .workspace_id' | head -n1)
+    [[ -n "$id" ]] && herdr workspace close "$id" >/dev/null 2>&1 || true
+}
+
+# One Space per project: a shell in that folder (you choose how to start Claude)
+open_project() {
+    local dir=$1 name ws root
+    name=$(basename "$dir")
+    ws=$(herdr workspace list | jq -r --arg n "$name" '.result.workspaces[] | select(.label == $n) | .workspace_id' | head -n1)
+    if [[ -n "$ws" ]]; then
+        herdr workspace focus "$ws" >/dev/null
+        return
+    fi
+    root=$(herdr workspace create --cwd "$dir" --label "$name" --focus | jq -r .result.root_pane.pane_id)
+    herdr pane rename "$root" "$name" >/dev/null
+    close_empty_home
+}
+
+dir=""
+if [[ $# -gt 0 ]]; then
+    dir=$(realpath "$1")
+fi
+
+if [[ -n "${HERDR_ENV:-}${HERDR_SOCKET_PATH:-}" ]]; then
+    [[ -z "$dir" ]] && dir=$(pick_project)
+    [[ -n "$dir" ]] && open_project "$dir"
+    exit 0
+fi
+
+if [[ -n "$dir" ]]; then
+    herdr status server >/dev/null 2>&1 || { setsid -f herdr server >/dev/null 2>&1; sleep 1; }
+    open_project "$dir"
+fi
+exec herdr

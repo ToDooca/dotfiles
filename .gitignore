@@ -29,6 +29,12 @@ __pycache__
 .config/task/*.data
 
 .config/pulse/cookie
+
+# herdr writes logs, sockets and session state next to its config
+.config/herdr/*
+!.config/herdr/config.toml
+!.config/herdr/bin/
+!.config/herdr/agents/
 *.bak
 *.old
 

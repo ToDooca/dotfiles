@@ -62,12 +62,12 @@ def _toggle_notifications(qtile):
         notif.force_update()
 
 
-_AGENT_BIN = os.path.expanduser("~/.config/zellij/bin/agent")
+_AGENT_BIN = os.path.expanduser("~/.config/herdr/bin/agent")
 
 
 @lazy.function
 def _agents_workspace(qtile):
-    # Reuse the open agents terminal; the zellij session itself survives the window being closed
+    # Reuse the open agents terminal; herdr keeps every agent running when the window is closed
     group = qtile.groups_map["5"]
     group.toscreen()
     for win in group.windows:
@@ -99,7 +99,7 @@ themes = {
         "font": "Fira Code Bold",
         "gap": 0,
     },
-    # Refined purple; same palette in alacritty, rofi, dunst and zellij
+    # Refined purple; same palette in alacritty, rofi, dunst and herdr
     "midnight": {
         "primary": "#b8a8ee",
         "secondary": "#5a4e8c",
@@ -166,7 +166,7 @@ keys = [
     Key([mod, shift], "x",          lazy.spawn('xkill'),                      desc="Launch xkill"),
     Key([mod, shift], "p",          lazy.spawn('killall picom'),              desc="turn off picom"),
     Key([mod, shift], "c",          lazy.group['6'].toscreen(),               desc="go to coding group"),
-    Key([mod, shift], "a",          _agents_workspace,                        desc="Agentic workspace (zellij + claude)"),
+    Key([mod, shift], "a",          _agents_workspace,                        desc="Agentic workspace (herdr + claude)"),
     Key([mod], "v",                 lazy.spawn("env CM_LAUNCHER=rofi clipmenu"), desc="Clipboard history"),
     Key([mod], "p",                 lazy.spawn('picom')),
     Key([mod, alt], "l",            lazy.spawn('lutris')),

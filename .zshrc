@@ -144,7 +144,7 @@ function code() {
                         fi
                 fi
         }
-		export PATH="$PATH:$HOME/.local/bin:$HOME/.config/zellij/bin"
+		export PATH="$PATH:$HOME/.local/bin:$HOME/.config/herdr/bin"
 export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
 export PATH=${JAVA_HOME}/bin:$PATH
 

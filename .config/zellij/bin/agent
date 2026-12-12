@@ -38,8 +38,18 @@ open_tab() {
     fi
 }
 
+session_line() {
+    zellij list-sessions --no-formatting 2>/dev/null | grep "^$SESSION \["
+}
+
 session_exists() {
-    zellij list-sessions --short --no-formatting 2>/dev/null | grep -qxF "$SESSION"
+    local line
+    line=$(session_line) || return 1
+    # A quit session stays listed as EXITED; attaching would resurrect it with every pane held at "Waiting to run"
+    if [[ "$line" == *EXITED* ]]; then
+        zellij delete-session "$SESSION" >/dev/null 2>&1
+        return 1
+    fi
 }
 
 client_attached() {

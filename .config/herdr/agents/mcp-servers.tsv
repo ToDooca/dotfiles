@@ -1,0 +1,12 @@
+# name	transport	command-or-url	header (http only, optional)	description
+# {PLACEHOLDERS} are prompted for when the server is added. Tab-separated; add your own lines.
+context7	http	https://mcp.context7.com/mcp		Up-to-date docs and code examples for libraries/frameworks
+playwright	stdio	npx -y @playwright/mcp@latest		Drive a real browser: navigate, click, screenshot, test UIs
+chrome-devtools	stdio	npx -y chrome-devtools-mcp@latest		Chrome DevTools: console, network, performance traces
+github	http	https://api.githubcopilot.com/mcp/	Authorization: Bearer {GITHUB_TOKEN}	GitHub issues, PRs, code search (needs a personal access token)
+sentry	http	https://mcp.sentry.dev/mcp		Sentry errors and issues (log in afterwards with /mcp)
+linear	http	https://mcp.linear.app/mcp		Linear issues and projects (log in afterwards with /mcp)
+notion	http	https://mcp.notion.com/mcp		Notion pages and databases (log in afterwards with /mcp)
+memory	stdio	npx -y @modelcontextprotocol/server-memory		Persistent knowledge-graph memory across sessions
+sequential-thinking	stdio	npx -y @modelcontextprotocol/server-sequential-thinking		Structured step-by-step reasoning tool
+filesystem	stdio	npx -y @modelcontextprotocol/server-filesystem {DIR}		Read/write access to an extra directory

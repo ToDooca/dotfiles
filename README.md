@@ -44,7 +44,7 @@ The Qtile config provides a top bar on every connected screen with a scratchpad 
 
 **Optional dependencies:** `headsetcontrol` (headset battery), `playerctl` (media keys), `dunst` (notifications), `brightnessctl` (laptop brightness).
 
-**Theme switching:** Set `QTILE_THEME` environment variable or edit `THEME` in `config.py`. `midnight` (default) is a refined purple with a floating, translucent bar and FiraCode Nerd Font everywhere; the same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and zellij. `purple` is the original look.
+**Theme switching:** Set `QTILE_THEME` environment variable or edit `THEME` in `config.py`. `midnight` (default) is a refined purple with a floating, translucent bar and FiraCode Nerd Font everywhere; the same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and herdr. `purple` is the original look.
 
 **Extras:** volume widget (scroll to change, middle-click mute, click for pavucontrol), clipboard history on `mod+v` (`clipmenu` through rofi). Needs `pacman -S clipmenu`.
 
@@ -52,15 +52,14 @@ Nerdfont is used for icons in all of my config files, as well as the FiraCode fo
 
 ### Agentic workspace (group 5)
 
-`mod+shift+a` opens (or focuses) an Alacritty window on group 5 attached to a persistent [Zellij](https://zellij.dev/) session called `agents`:
+`mod+shift+a` opens (or focuses) an Alacritty window on group 5 attached to [herdr](https://herdr.dev/), a terminal multiplexer that shows which agent is working, blocked or done:
 
-- one tab per project, with a [yazi](https://yazi-rs.github.io/) file tree on the left and Claude Code on the right
-- `Alt+a` opens a project picker (fzf over `$CODE`) and adds a tab, or focuses it if it's already open
-- a `help` tab with a cheat sheet (Claude flags, slash commands like `/goal`, zellij and yazi keys)
-- an `mcp` tab with a menu around `claude mcp add/list/remove`, driven by `.config/zellij/agents/mcp-servers.tsv`
-- `@` in the file tree types `@path` for the selected files into the Claude pane
+- one Space per project (a shell in that folder; start or resume Claude yourself)
+- `Alt+a` opens a project picker (fzf over `$CODE`) and creates the Space, or focuses it if it's already open
+- `Ctrl+g c` opens a plain tab in the current Space; `Ctrl+g i` shows a cheat sheet (Claude flags, slash commands, herdr keys)
+- `Ctrl+g m` opens a menu around `claude mcp add/list/remove`, driven by `.config/herdr/agents/mcp-servers.tsv`
 
-Closing the window only detaches; the session and every Claude keep running. Everything lives in `.config/zellij/` (scripts in `bin/`, sidebar yazi config in `yazi/`). Needs `zellij`, `yazi`, `fzf`, `fd` and `claude`; `glow` is optional for a nicer cheat sheet. Link it with `ln -s ~/.local/src/sh/dotfiles/.config/zellij ~/.config/zellij`.
+Closing the window only detaches; herdr and every Claude keep running (`herdr server stop` ends them). Everything lives in `.config/herdr/` (scripts in `bin/`). Needs `herdr` (AUR: `yay -S herdr-bin`), `fzf`, `fd`, `jq` and `claude`; `glow` is optional for a nicer cheat sheet. Link it with `ln -s ~/.local/src/sh/dotfiles/.config/herdr ~/.config/herdr`.
 
 ## <font color="teal">Installation:</font>
 

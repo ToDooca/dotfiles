@@ -38,3 +38,5 @@ keybinds preset="unlock-first" {
         }
     }
 }
+// Ctrl+q asks first, with detach preselected, so Enter never stops every agent
+on_quit "ask_detach"

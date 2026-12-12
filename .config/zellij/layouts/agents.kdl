@@ -9,6 +9,19 @@ layout {
             plugin location="status-bar"
         }
     }
+    // Tabs opened by hand (Ctrl+g t n): the same yazi sidebar, next to a plain shell
+    new_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
+        }
+        pane split_direction="vertical" {
+            pane name="files" size="22%" command="agent-files"
+            pane focus=true
+        }
+        pane size=2 borderless=true {
+            plugin location="status-bar"
+        }
+    }
     // Runs the project picker (or uses the project passed to `agent <dir>`), opens that tab, then closes
     tab name="new" focus=true {
         pane name="open project" command="agent" close_on_exit=true {
