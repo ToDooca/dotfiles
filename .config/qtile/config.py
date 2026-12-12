@@ -728,11 +728,15 @@ def check_package_updates():
     )
 
 
-def clock_widget(fmt, update_interval=1):
+def _clock_icon(icon):
+    return '<span font_family="{}" weight="normal" foreground="{}">{}</span>'.format(icon_font, purple, icon)
+
+
+def datetime_widget():
+    # One widget with inline icons, so the bar still redraws a single clock per second
     return qtile_extras_widget.Clock(
         **decoration_group,
-        format=fmt,
-        update_interval=update_interval,
+        format=_clock_icon("\U000F00ED") + "  %a %e %B  " + _clock_icon("\U000F0150") + "  %T",
         foreground=light_pink,
     )
 
@@ -796,8 +800,7 @@ def groupbox_widget():
 
 def _make_shared_widgets():
     shared = {
-        "date_widget": clock_widget("%a %e %B", update_interval=60),
-        "time_widget": clock_widget("%T"),
+        "datetime_widget": datetime_widget(),
         "notification_widget": notification_widget(),
         "keyboard_layout": keyboard_layout(),
         "ram_memory": ram_memory(),
@@ -840,10 +843,7 @@ def screen_widgets(shared, primary=False):
         spacer(4),
         *spotify_widgets(),
         spacer(),
-        widget_icon('󰃰'),
-        shared["date_widget"],
-        divider(),
-        shared["time_widget"],
+        shared["datetime_widget"],
         spacer(),
         shared["notification_widget"],
         divider(),
