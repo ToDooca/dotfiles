@@ -275,7 +275,7 @@ groups = [
     Group('2', label='󰲢', layout="columns"),
     Group('3', label='󰲤', layout="columns"),
     Group('4', label='󰲦', layout="columns"),
-    Group('5', label='󰚩', layout="columns", matches=[Match(wm_class="agents")]),
+    Group('5', label='󰛄', layout="columns", matches=[Match(wm_class="agents")]),
     Group('6', label='󰅩', layout="stack", matches=[
         Match(wm_class="jetbrains-idea"),
         Match(wm_class="jetbrains-webstorm"),

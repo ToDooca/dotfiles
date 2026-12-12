@@ -53,7 +53,7 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   `client_managed` hook sizes and centers them. CoreCtrl is `corectrl`. Battle.net runs through
   Lutris/Proton and shows up as `wm_class=steam_app_default, title="Battle.net"` (match on both; Proton
   games share that class). Battle.net also goes to group 7.
-- Workspace labels are Nerd Font icons (1 browser, 2-4 numbered filled circles, 5 robot/agents, 6 `{}`/IDE,
+- Workspace labels are Nerd Font icons (1 browser, 2-4 numbered filled circles, 5 asterisk/agents (Claude-style; robot, brain and wand were rejected), 6 `{}`/IDE,
   7 gamepad, 8 film, 9 chat). GroupBox2 (fontsize 16) uses the "FiraCode Nerd Font Propo" variant: regular Nerd Font icons
   overflow their advance width, which pushed them off-center in the highlight box.
   - A `mod+ctrl+r` restart restores the previous session's group labels, so a `startup` hook reapplies the
@@ -71,6 +71,10 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   - Systray icons show a slightly different background (Systray turns the `#rrggbbaa` fill into a wrong ARGB
     backpixel). The user accepted it; a fix was tried and dropped. Don't spend effort on it.
   - Font stays FiraCode Nerd Font Bold (user compared regular).
+- Screenshots: `Print` runs `flameshot gui`. Flameshot is pinned at 12.1.0 (`IgnorePkg = flameshot` in
+  /etc/pacman.conf) on the desktop: 13.0+ goes through xdg-desktop-portal on X11 (monitor picker, canvas behind
+  windows). The user tried maim + Satty and rejected it (paint-like editor, picom blurs Satty). Don't suggest
+  upgrading or replacing flameshot.
 - Volume sits left of the Spotify pill on both machines; the system tray is in a WidgetBox drawer (arrow
   button, closed by default). The volume keys control Spotify via `playerctl`, not system volume.
 - Laptop-only space savers (1920x1080 screen): Spotify title 160 px instead of 230, CPU and temperature share one
