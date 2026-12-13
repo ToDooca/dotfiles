@@ -143,7 +143,7 @@ Handoff notes from the sessions that restructured this repo (Dec 11-13 2026). Re
 - `Ctrl g Ctrl g` sends a literal Ctrl+g to the pane; in Claude that opens the prompt in `$EDITOR` (nano,
   which the user wants to keep).
 - `Ctrl g u` popup (`bin/agent-usage`): Claude 5-hour and weekly limits with reset times, plus the latest
-  session's cost labelled "estimated API value, not billed on a subscription" (the user is on Pro, flat price). It reads
+  session's cost labelled "estimated API value" (the user is on Pro, a flat price; it is not billed). It reads
   `~/.cache/claude-usage/personal.json`, which the Claude status line writes; the status line itself lives in
   the private `~/.local/src/sh/claude-config` repo (global Claude config shared by both machines).
 - Declined (Dec 13 2026): `herdr integration install claude` (herdr keeping the Spaces is enough; the user
