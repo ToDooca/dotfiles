@@ -136,7 +136,7 @@ Handoff notes from the sessions that restructured this repo (Dec 11-13 2026). Re
   and runs `command claude <args>` there, keeping the shell. Subcommands (auth, mcp, ...), -p, --help/--version,
   non-tty use and anything outside herdr run in place; `command claude` always does.
 - The right side of the (top) tab bar holds key hints instead of the clock: alt+a project, alt+n split,
-  ctrl+g x close, ctrl+g ? keys. The user dropped the menu, zoom, agents and usage hints. herdr has one bar:
+  ctrl+g x close, ctrl+g u usage, ctrl+g ? keys. The user dropped the menu, zoom and agents hints. herdr has one bar:
   tabs and hints can only sit together, top or bottom; the user prefers top.
 - `Ctrl g Ctrl g` sends a literal Ctrl+g to the pane; in Claude that opens the prompt in `$EDITOR` (nano,
   which the user wants to keep).
@@ -166,8 +166,8 @@ Handoff notes from the sessions that restructured this repo (Dec 11-13 2026). Re
 - Laptop (Dec 13): sounds copied, logged out of the old OnyxIQ Team account and into the personal Pro account,
   claude-config cloned and linked. Its dotfiles are at `8e7c5d3`: it needs `git pull`, `herdr server
   reload-config` and new shells (or `source ~/.zshrc`).
-- Not yet seen working: the Claude usage status line and `Ctrl g u` data. They need a Claude session started
-  after Dec 13 01:50 (`claude -c` resumes); check that `~/.cache/claude-usage/personal.json` appears.
+- The Claude usage status line works on the desktop (verified Dec 13 02:41: `~/.cache/claude-usage/personal.json`
+  is written, so `Ctrl g u` has data).
 - Laptop setup: `sudo pacman -S brightnessctl jq clipmenu ttf-firacode-nerd`, `yay -S herdr-bin`,
   `ln -s ~/.local/src/sh/dotfiles/.config/herdr ~/.config/herdr`,
   restart Qtile.

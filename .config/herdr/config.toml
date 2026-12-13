@@ -92,6 +92,7 @@ tab_bar_right = [
     { type = "text", text = "alt+a project" },
     { type = "text", text = "alt+n split" },
     { type = "text", text = "ctrl+g x close" },
+    { type = "text", text = "ctrl+g u usage" },
     { type = "text", text = "ctrl+g ? keys" },
 ]
 
