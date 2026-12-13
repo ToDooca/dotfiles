@@ -1,6 +1,6 @@
 # Dotfiles context
 
-Handoff notes from the session that restructured this repo (Dec 2026). Read before changing anything.
+Handoff notes from the sessions that restructured this repo (Dec 11-13 2026). Read before changing anything.
 
 ## Machine and stack
 
@@ -10,8 +10,12 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   - Checking out another branch instantly changes the running desktop. Test risky work in a git worktree
     (`git worktree add ../dotfiles-experimental <branch>`) instead of switching branches in this repo.
   - `~/.config/pulse` is a real directory (not linked); `.config/pulse/cookie` is untracked on purpose.
-- Desktop: AMD GPU, 3 monitors (`DisplayPort-0`, `DisplayPort-1`, `HDMI-A-0`), set up in `.xprofile`
-  (only when `DisplayPort-0` is connected). Laptop: same repo, same branch.
+- Desktop (hostname `Can`, 192.168.100.2): AMD GPU, 3 monitors (`DisplayPort-0`, `DisplayPort-1`, `HDMI-A-0`),
+  set up in `.xprofile` (only when `DisplayPort-0` is connected). Laptop (hostname `rin`, 192.168.100.7): same repo,
+  same branch. From the desktop, `ssh rin` works (key auth, `ConnectTimeout 5`); the reverse is not set up.
+- Global Claude setup (both machines' `~/.claude/CLAUDE.md`, `settings.json`, skills, per-project memory, the
+  usage status line) lives in the private repo `~/.local/src/sh/claude-config`, synced by Claude session
+  hooks. Its own `CLAUDE.md` explains it; Claude may commit and push that repo without asking, no other.
 
 ## One branch for desktop and laptop
 
@@ -42,7 +46,7 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
     - `subtext` `#bdb3dd`: all bar values; only the clock and the Spotify title stay bright `#ece6f5`.
     - The current-workspace block is lavender `#b8a8ee` (primary).
   - The same palette is used in Alacritty, rofi (`rofi/midnight-colors.rasi`), dunst and herdr
-    (`du-purple` theme). Change them together.
+    (`terminal` theme plus `[theme.custom]` overrides). Change them together.
   - The user found the first darker version hard on the eyes: keep clear contrast between bar and pills,
     and between the terminal background and ANSI black (agnoster draws the `user@host` pill in ANSI black).
 - Widgets that show a value next to an icon use bold bar text with `_bar_icon()` (icon font, `size="larger"`).
@@ -114,10 +118,14 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   `HERDR_ACTIVE_*` and `HERDR_SOCKET_PATH`. Test with a named session (`HERDR_SESSION=x`, start it with
   `setsid -f herdr server`, then `herdr server stop` and `herdr session delete x`). Runtime files in
   `~/.config/herdr` are gitignored.
+  - Claude usually runs inside a herdr pane, and the inherited `HERDR_SOCKET_PATH` beats `HERDR_SESSION`: a test
+    command then hits the user's LIVE session. Clear it first: `env -u HERDR_SOCKET_PATH -u HERDR_PANE_ID
+    -u HERDR_TAB_ID -u HERDR_WORKSPACE_ID -u HERDR_ENV HERDR_SESSION=x herdr ...`.
+  - `HERDR_CONFIG_PATH=/path/config.toml` points a session (and `herdr config check`) at another config.
 - Sounds (`[ui.sound]`): WoW interface sounds, done = quest complete, needs input = quest accepted. They were
   extracted from the WotLK 3.3.5a client's `common.MPQ` (`/run/mount/SATA_SSD/Games/WOTLK/...`) with a
   stdlib-only Python MPQ reader, trimmed and normalised to -26 LUFS, saved as mp3 in `herdr/sounds/`.
-  That folder is gitignored (Blizzard audio, public repo), so the laptop needs it copied over.
+  That folder is gitignored (Blizzard audio, public repo); the two used mp3s were copied to the laptop.
 - Look (Dec 13 2026, chosen from three test variants): `[theme.custom]` pins herdr's UI to the midnight palette
   (sidebar `#1c1929`, active row `#3e3563`), status symbols instead of dots, every pane framed,
   key hints on the right of the tab bar, sidebar rows with a blank line between entries (Space names lavender, branch cyan).
@@ -127,8 +135,11 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 - `claude` inside herdr is a zsh function (`.zshrc`): it splits a pane to the right, names it after the project
   and runs `command claude <args>` there, keeping the shell. Subcommands (auth, mcp, ...), -p, --help/--version,
   non-tty use and anything outside herdr run in place; `command claude` always does.
-- The right side of the (top) tab bar holds key hints (alt+a project, alt+n split, ctrl+g x close, ctrl+g ? keys; the user dropped the menu, zoom, agents and usage hints) instead of the clock.
-  herdr has one bar: tabs and hints can only sit together, top or bottom; the user prefers top.
+- The right side of the (top) tab bar holds key hints instead of the clock: alt+a project, alt+n split,
+  ctrl+g x close, ctrl+g ? keys. The user dropped the menu, zoom, agents and usage hints. herdr has one bar:
+  tabs and hints can only sit together, top or bottom; the user prefers top.
+- `Ctrl g Ctrl g` sends a literal Ctrl+g to the pane; in Claude that opens the prompt in `$EDITOR` (nano,
+  which the user wants to keep).
 - `Ctrl g u` popup (`bin/agent-usage`): Claude 5-hour and weekly limits with reset times. It reads
   `~/.cache/claude-usage/personal.json`, which the Claude status line writes; the status line itself lives in
   the private `~/.local/src/sh/claude-config` repo (global Claude config shared by both machines).
@@ -150,7 +161,13 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 
 ## Status
 
-- Everything above is verified live on both the desktop and the laptop (laptop switched to `master`, Dec 11 2026).
+- The Dec 11 setup (Qtile, herdr basics) is verified live on both machines. The Dec 13 changes (games
+  gaps, sounds, herdr look, key hints, `claude` wrapper, `Ctrl g u`) are live on the desktop.
+- Laptop (Dec 13): sounds copied, logged out of the old OnyxIQ Team account and into the personal Pro account,
+  claude-config cloned and linked. Its dotfiles are at `8e7c5d3`: it needs `git pull`, `herdr server
+  reload-config` and new shells (or `source ~/.zshrc`).
+- Not yet seen working: the Claude usage status line and `Ctrl g u` data. They need a Claude session started
+  after Dec 13 01:50 (`claude -c` resumes); check that `~/.cache/claude-usage/personal.json` appears.
 - Laptop setup: `sudo pacman -S brightnessctl jq clipmenu ttf-firacode-nerd`, `yay -S herdr-bin`,
   `ln -s ~/.local/src/sh/dotfiles/.config/herdr ~/.config/herdr`,
   restart Qtile.

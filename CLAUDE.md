@@ -12,4 +12,11 @@ checkouts change the running desktop.
 - Otherwise leave changes uncommitted and tell the user what changed, so they can commit and push
   themselves or ask you to.
 
+## Keep context.md current
+
+- Update `.claude/context.md` in the same edit as any change a future session needs to know about: new
+  features or keys, user preferences, things tried and rejected or declined, and each machine's status.
+  Don't leave it for the end of the session; the user often closes the terminal mid-session.
+- This covers editing the file only. Committing and pushing it still follows the git rule above.
+
 Full history, decisions and open items: @.claude/context.md
