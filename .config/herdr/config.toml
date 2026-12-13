@@ -63,3 +63,9 @@ rows = [["state_icon", "workspace"], ["branch", "git_status"]]
 [ui.sidebar.agents]
 # "pane" is the project name we set; "agent" alone would just say "claude" for every one
 rows = [["state_icon", "pane"], ["workspace", "agent"]]
+
+# Sounds when an agent in another Space finishes or needs input.
+# WoW interface sounds extracted from the local 3.3.5a client; sounds/ is gitignored (Blizzard's audio)
+[ui.sound]
+done_path = "sounds/quest-complete.mp3"
+request_path = "sounds/quest-accepted.mp3"

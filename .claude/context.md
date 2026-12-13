@@ -114,8 +114,13 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   `HERDR_ACTIVE_*` and `HERDR_SOCKET_PATH`. Test with a named session (`HERDR_SESSION=x`, start it with
   `setsid -f herdr server`, then `herdr server stop` and `herdr session delete x`). Runtime files in
   `~/.config/herdr` are gitignored.
-- Not done yet: `herdr integration install claude` (resumes Claude sessions after a reboot; it edits
-  Claude's settings, so it needs the user's go-ahead).
+- Sounds (`[ui.sound]`): WoW interface sounds, done = quest complete, needs input = quest accepted. They were
+  extracted from the WotLK 3.3.5a client's `common.MPQ` (`/run/mount/SATA_SSD/Games/WOTLK/...`) with a
+  stdlib-only Python MPQ reader, trimmed and normalised to -26 LUFS, saved as mp3 in `herdr/sounds/`.
+  That folder is gitignored (Blizzard audio, public repo), so the laptop needs it copied over.
+- Declined (Dec 13 2026): `herdr integration install claude` (herdr keeping the Spaces is enough; the user
+  re-runs Claude), desktop notifications/toasts (people see them during calls; sound only), worktrees,
+  jump-to-notification.
 
 ## Conventions
 
