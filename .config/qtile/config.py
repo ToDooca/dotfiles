@@ -354,7 +354,8 @@ layouts = [
     ),
     # Used by group 7 (games)
     layout.Max(
-        **default_layout_settings
+        **default_layout_settings,
+        margin=gap or 6,
     ),
 ]
 

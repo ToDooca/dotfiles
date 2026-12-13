@@ -83,7 +83,8 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
 - CheckUpdates has `foreground=warn_pink`: re-layouts reset text to `foreground`, which left the count white
   on the laptop after screen reconfigures.
 - Dunst notifications sit at `offset = (22, 62)`.
-- Group 7 (games) uses the Max layout, which is also in the `mod+Tab` cycle.
+- Group 7 (games) uses the Max layout (with the usual gaps, so windows clear the bar), which is also in the `mod+Tab` cycle.
+  WoW Forever (Battle.net via Lutris) runs windowed: `GxMaximize "0"` in its `Config.wtf` (outside the repo).
 - Keys changed this session: `mod+n` = close all notifications; `mod+ctrl+f` = reset window sizes
   (normalize); `mod+v` = clipboard history (`clipmenu` via rofi); `mod+shift+a` = agents workspace.
 - `autostart.sh` runs once per login (`startup_once`), not on `mod+ctrl+r` restarts. It starts picom,
