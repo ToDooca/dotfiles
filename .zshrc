@@ -145,6 +145,30 @@ function code() {
                 fi
         }
 		export PATH="$PATH:$HOME/.local/bin:$HOME/.config/herdr/bin"
+
+# Inside herdr, `claude` opens in a new pane to the right (named after the project) and keeps this shell.
+# Subcommands, print mode, --help/--version and anything outside herdr run in place; so does `command claude`.
+claude() {
+    if [[ -z $HERDR_PANE_ID || ! -t 0 || ! -t 1 ]]; then
+        command claude "$@"; return
+    fi
+    case $1 in
+        auth|mcp|config|update|upgrade|install|doctor|plugin|plugins|setup-token|migrate-installer|agents)
+            command claude "$@"; return ;;
+    esac
+    local arg pane
+    for arg in "$@"; do
+        case $arg in -p|--print|-h|--help|-v|--version) command claude "$@"; return ;; esac
+    done
+    pane=$(herdr pane split "$HERDR_PANE_ID" --direction right --cwd "$PWD" --focus 2>/dev/null \
+        | jq -r '.result.pane.pane_id // .result.pane_id // empty')
+    if [[ -z $pane ]]; then
+        command claude "$@"; return
+    fi
+    herdr pane rename "$pane" "${PWD:t}" >/dev/null
+    # `command` so the new pane's shell doesn't split again
+    herdr pane send-text "$pane" "command claude ${(j: :)${(q-)@}}"$'\n' >/dev/null
+}
 export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"
 export PATH=${JAVA_HOME}/bin:$PATH
 

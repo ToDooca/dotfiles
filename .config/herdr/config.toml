@@ -85,7 +85,15 @@ prompt_new_tab_name = false
 show_agent_labels_on_pane_borders = true
 status_indicators = "symbols"
 pane_borders = "always"
-tab_bar_right = [{ type = "datetime", format = "%a %d %b  %H:%M" }]
+# Key hints in the tab bar; "ctrl+g" is herdr's prefix: press Ctrl g, then the key. All keys: Ctrl g ?
+tab_bar_right_separator = " · "
+tab_bar_right = [
+    { type = "zoom" },
+    { type = "text", text = "alt+a project" },
+    { type = "text", text = "alt+n split" },
+    { type = "text", text = "ctrl+g x close" },
+    { type = "text", text = "ctrl+g ? keys" },
+]
 
 # Spaces: project name (lavender) over its branch (cyan). Agents: project alias, then state and Space
 [ui.sidebar.spaces]

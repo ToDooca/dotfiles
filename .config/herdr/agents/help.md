@@ -10,6 +10,7 @@ Spaces and tabs are different: a Space is one project, a tab is a view inside th
 |----------------------|---------------------------------------------------------------------|
 | mod+shift+a (Qtile)  | Go to group 5 and open/focus the agents terminal (herdr)            |
 | Alt+a                | Project picker -> new Space with a shell (or focus it)              |
+| claude [args]        | Opens Claude in a new pane to the right; this shell stays (command claude: here) |
 | agent <dir>          | Same from any shell; outside herdr it attaches afterwards           |
 | Ctrl+g c             | New tab inside the current Space (plain shell)                      |
 | sidebar              | Spaces = projects; Agents = each Claude (named after its project)   |
