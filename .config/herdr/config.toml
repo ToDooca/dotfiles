@@ -50,6 +50,14 @@ description = "MCP servers for Claude"
 width = "90%"
 height = "90%"
 
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+command = "~/.config/herdr/bin/agent-usage"
+description = "Claude usage and limits"
+width = "70%"
+height = "40%"
+
 [ui]
 accent = "#b8a8ee"
 prompt_new_tab_name = false

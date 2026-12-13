@@ -118,6 +118,9 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   extracted from the WotLK 3.3.5a client's `common.MPQ` (`/run/mount/SATA_SSD/Games/WOTLK/...`) with a
   stdlib-only Python MPQ reader, trimmed and normalised to -26 LUFS, saved as mp3 in `herdr/sounds/`.
   That folder is gitignored (Blizzard audio, public repo), so the laptop needs it copied over.
+- `Ctrl g u` popup (`bin/agent-usage`): Claude 5-hour and weekly limits with reset times. It reads
+  `~/.cache/claude-usage/personal.json`, which the Claude status line writes; the status line itself lives in
+  the private `~/.local/src/sh/claude-config` repo (global Claude config shared by both machines).
 - Declined (Dec 13 2026): `herdr integration install claude` (herdr keeping the Spaces is enough; the user
   re-runs Claude), desktop notifications/toasts (people see them during calls; sound only), worktrees,
   jump-to-notification.

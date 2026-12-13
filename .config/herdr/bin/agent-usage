@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# "usage" popup: Claude plan limits cached by the claude-config statusline (personal account only)
+data="${XDG_CACHE_HOME:-$HOME/.cache}/claude-usage/personal.json"
+
+lav=$'\e[38;2;184;168;238m' muted=$'\e[38;2;163;155;196m' dim=$'\e[38;2;90;78;140m'
+pink=$'\e[38;2;247;118;142m' text=$'\e[38;2;236;230;245m' bold=$'\e[1m' reset=$'\e[0m'
+
+repeat() { local i; for ((i = 0; i < $2; i++)); do printf '%s' "$1"; done; }
+
+ago() {
+    local s=$1
+    if ((s < 60)); then echo "${s}s"
+    elif ((s < 3600)); then echo "$((s / 60))m"
+    elif ((s < 86400)); then echo "$((s / 3600))h $((s % 3600 / 60))m"
+    else echo "$((s / 86400))d $((s % 86400 / 3600))h"
+    fi
+}
+
+row() {
+    local label=$1 pct=$2 at=$3 width=30 colour=$lav now
+    now=$(date +%s)
+    printf '  %s%-13s%s' "$muted" "$label" "$reset"
+    if ((pct < 0)); then
+        printf '%sno data yet%s\n' "$dim" "$reset"
+        return
+    fi
+    ((pct >= 80)) && colour=$pink
+    local filled=$(((pct * width + 50) / 100))
+    printf '%s%s%s%s%s  %s%3d%%%s' "$colour" "$(repeat ━ "$filled")" "$dim" "$(repeat ─ $((width - filled)))" \
+        "$reset" "$text" "$pct" "$reset"
+    if ((at > now)); then
+        printf '   %sresets %s (in %s)%s' "$muted" "$(date -d "@$at" '+%a %H:%M')" "$(ago $((at - now)))" "$reset"
+    fi
+    printf '\n'
+}
+
+printf '\n  %s%sClaude usage%s %s· personal%s\n\n' "$bold" "$text" "$reset" "$muted" "$reset"
+if [ ! -s "$data" ]; then
+    printf '  %sNo data yet: it appears after a Claude session gets its first reply.%s\n' "$muted" "$reset"
+else
+    IFS=$'\t' read -r updated five five_at week week_at cost cwd < <(jq -r '[
+        .updated,
+        (.rate_limits.five_hour.used_percentage // -1 | floor), (.rate_limits.five_hour.resets_at // 0),
+        (.rate_limits.seven_day.used_percentage // -1 | floor), (.rate_limits.seven_day.resets_at // 0),
+        (.cost.total_cost_usd // 0), (.cwd // "")] | @tsv' "$data")
+    row "Session (5h)" "$five" "$five_at"
+    row "Week (7d)" "$week" "$week_at"
+    printf '\n  %sLatest session%s  %s$%.2f%s %sestimated at list price%s' "$muted" "$reset" "$text" "$cost" "$reset" "$dim" "$reset"
+    [ -n "$cwd" ] && printf '  %s%s%s' "$muted" "${cwd/#$HOME/\~}" "$reset"
+    printf '\n  %sUpdated %s ago%s\n' "$dim" "$(ago $(($(date +%s) - updated)))" "$reset"
+fi
+printf '\n  %spress any key to close%s' "$dim" "$reset"
+read -rsn1

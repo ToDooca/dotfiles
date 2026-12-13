@@ -15,6 +15,7 @@ Spaces and tabs are different: a Space is one project, a tab is a view inside th
 | sidebar              | Spaces = projects; Agents = each Claude (named after its project)   |
 | Ctrl+g g             | Jump to any agent; b/w/i/d filter blocked/working/idle/done         |
 | Ctrl+g i / Ctrl+g m  | This sheet / the MCP server helper                                  |
+| Ctrl+g u             | Claude usage: 5-hour session and weekly limits, reset times         |
 
 Closing the terminal only detaches: herdr and every Claude keep running.
 Reopen with mod+shift+a. `herdr server stop` really ends everything.
