@@ -5,8 +5,28 @@
 onboarding = false
 
 [theme]
-# Follows Alacritty's midnight palette
+# Follows Alacritty's midnight palette; the overrides below pin herdr's own UI to the same colours
 name = "terminal"
+
+[theme.custom]
+text = "#ece6f5"
+subtext0 = "#bdb3dd"
+surface0 = "#2a2540"
+surface1 = "#3e3563"
+surface_dim = "#1c1929"
+overlay0 = "#5a4e8c"
+overlay1 = "#6a5e9c"
+mauve = "#b8a8ee"
+blue = "#7aa2f7"
+teal = "#89d4e8"
+green = "#8fd6a6"
+yellow = "#f2c18a"
+peach = "#f8d49e"
+red = "#f7768e"
+sidebar_bg = "#1c1929"
+active_row_bg = "#3e3563"
+selection_bg = "#5a4e8c"
+accent = "#b8a8ee"
 
 [update]
 # Installed from the AUR (herdr-bin), so updates come through yay, not `herdr update`
@@ -63,14 +83,19 @@ accent = "#b8a8ee"
 prompt_new_tab_name = false
 # Pane borders show the project name we set with pane rename / claude --name
 show_agent_labels_on_pane_borders = true
+status_indicators = "symbols"
+pane_borders = "always"
+tab_bar_right = [{ type = "datetime", format = "%a %d %b  %H:%M" }]
 
-# Spaces: project name on the first line. Agents: project alias instead of the bare word "claude"
+# Spaces: project name (lavender) over its branch (cyan). Agents: project alias, then state and Space
 [ui.sidebar.spaces]
-rows = [["state_icon", "workspace"], ["branch", "git_status"]]
+row_gap = 1
+rows = [["state_icon", { token = "workspace", fg = "#b8a8ee", bold = true }], [{ token = "branch", fg = "#89d4e8" }, "git_status"]]
 
 [ui.sidebar.agents]
 # "pane" is the project name we set; "agent" alone would just say "claude" for every one
-rows = [["state_icon", "pane"], ["workspace", "agent"]]
+row_gap = 1
+rows = [["state_icon", { token = "pane", fg = "#ece6f5", bold = true }], [{ token = "state_text", fg = "#a39bc4" }, { token = "workspace", dim = true }]]
 
 # Sounds when an agent in another Space finishes or needs input.
 # WoW interface sounds extracted from the local 3.3.5a client; sounds/ is gitignored (Blizzard's audio)

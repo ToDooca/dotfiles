@@ -118,6 +118,11 @@ Handoff notes from the session that restructured this repo (Dec 2026). Read befo
   extracted from the WotLK 3.3.5a client's `common.MPQ` (`/run/mount/SATA_SSD/Games/WOTLK/...`) with a
   stdlib-only Python MPQ reader, trimmed and normalised to -26 LUFS, saved as mp3 in `herdr/sounds/`.
   That folder is gitignored (Blizzard audio, public repo), so the laptop needs it copied over.
+- Look (Dec 13 2026, chosen from three test variants): `[theme.custom]` pins herdr's UI to the midnight palette
+  (sidebar `#1c1929`, active row `#3e3563`), status symbols instead of dots, every pane framed, clock on the
+  right of the tab bar, sidebar rows with a blank line between entries (Space names lavender, branch cyan).
+- Gallery "mods"/"layouts" on herdr.dev appear to target the herdr desktop app (`~/.config/herdr-app`), not this TUI.
+  The TUI takes plugins (`herdr plugin install owner/repo`, unreviewed, full user rights): review code first.
 - `Ctrl g u` popup (`bin/agent-usage`): Claude 5-hour and weekly limits with reset times. It reads
   `~/.cache/claude-usage/personal.json`, which the Claude status line writes; the status line itself lives in
   the private `~/.local/src/sh/claude-config` repo (global Claude config shared by both machines).
