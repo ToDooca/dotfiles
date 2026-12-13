@@ -45,7 +45,7 @@ else
         (.cost.total_cost_usd // 0), (.cwd // "")] | @tsv' "$data")
     row "Session (5h)" "$five" "$five_at"
     row "Week (7d)" "$week" "$week_at"
-    printf '\n  %sLatest session%s  %s$%.2f%s %sestimated at list price%s' "$muted" "$reset" "$text" "$cost" "$reset" "$dim" "$reset"
+    printf '\n  %sLatest session%s  %s~$%.2f%s %sestimated API value, not billed on a subscription%s' "$muted" "$reset" "$text" "$cost" "$reset" "$dim" "$reset"
     [ -n "$cwd" ] && printf '  %s%s%s' "$muted" "${cwd/#$HOME/\~}" "$reset"
     printf '\n  %sUpdated %s ago%s\n' "$dim" "$(ago $(($(date +%s) - updated)))" "$reset"
 fi
